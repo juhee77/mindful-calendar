@@ -1,11 +1,59 @@
-# 마음결 (Maumgyeol)
+<p align="center">
+  <img src="./maumgyeol-app/assets/icon.png" alt="마음결 앱 아이콘" width="108" />
+</p>
 
-> **긴 일기 없이, 조약돌 하나로 남기는 3초 마음 기록 달력**
+<h1 align="center">마음결 (Maumgyeol)</h1>
+
+<p align="center">
+  <strong>긴 일기 없이, 조약돌 하나로 남기는 3초 마음 기록 달력</strong>
+</p>
+
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-iOS%20%7C%20Android%20%7C%20Web-5E7C6B?style=flat-square" />
+  <img alt="Expo" src="https://img.shields.io/badge/Expo-React%20Native-2A2825?style=flat-square" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-C97D60?style=flat-square" />
+  <img alt="Storage" src="https://img.shields.io/badge/Storage-SQLite%20(Local--First)-8FB3A2?style=flat-square" />
+</p>
 
 부담 없이 하루의 감정을 따뜻한 색과 둥근 조약돌로 달력에 채우고, 나를 편안하게 하는 취향과 기분 좋아진 일을 모아두며, 필요할 때만 은은하게 월경 주기·배란일까지 확인할 수 있는 **로컬 우선(Local-First) 마음챙김 크로스 플랫폼 앱**입니다.
 
 - **디자인 레퍼런스**: 빌드 없이 바로 열리는 인터랙티브 HTML/CSS/JS 목업 ([`mockup.html`](./mockup.html))
 - **실제 앱**: React Native + Expo (TypeScript) — **iOS · Android · Web** 지원 ([`maumgyeol-app/`](./maumgyeol-app/))
+
+---
+
+## 화면 미리보기
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%">
+      <img src="./docs/images/01-calendar-light.png" alt="감정 달력 라이트 모드 (Warm Paper)" width="240" /><br />
+      <sub><strong>감정 달력 (Warm Paper)</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/02-calendar-secret-dark.png" alt="시크릿 리듬 및 저녁 모드 (Evening Calm)" width="240" /><br />
+      <sub><strong>시크릿 리듬 (🌙) · 저녁 모드</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/03-checkin-sheet.png" alt="3초 감정 체크인 바텀시트" width="240" /><br />
+      <sub><strong>3초 감정 체크인</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./docs/images/04-breathing-ritual.png" alt="4-6 호흡 리추얼 및 편안한 취향 제안" width="240" /><br />
+      <sub><strong>4-6 호흡 리추얼 · 취향 제안</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/05-comforts.png" alt="나의 쉼표 취향 및 기분 좋아진 일 보관함" width="240" /><br />
+      <sub><strong>나의 쉼표 (취향 · 기분 좋아진 일)</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/06-insights.png" alt="월간 마음 리포트" width="240" /><br />
+      <sub><strong>월간 마음 리포트</strong></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -46,6 +94,10 @@
 ---
 
 ## 디자인 시스템 & 컬러 팔레트
+
+<p align="center">
+  <img src="./docs/images/07-color-system.png" alt="마음결 컬러 시스템 및 감정 조약돌 팔레트" width="100%" />
+</p>
 
 > 폰트: 목업 `Pretendard Variable` (`ui-monospace` 고정폭 보조) / 앱 시스템 산세리프
 
