@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "마음결",
+    "slug": "maumgyeol",
+    "scheme": "maumgyeol",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF7F2"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.maumgyeol.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "나만의 감정과 취향 기록을 안전하게 보호하기 위해 Face ID를 사용합니다."
+      }
+    },
+    "android": {
+      "package": "com.maumgyeol.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF7F2",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}

@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>마음결 (Maumgyeol) — 인터랙티브 목업 &amp; 디자인 시스템</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <!-- Top Sticky Showcase Navigation -->
+    <header class="top-nav">
+      <div class="top-nav-inner">
+        <a href="#prototype" class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">마음결</span>
+          <span class="brand-tag">UI 목업 v1</span>
+        </a>
+
+        <nav class="nav-links" aria-label="섹션 이동">
+          <a class="nav-link" href="#prototype">앱 목업</a>
+          <a class="nav-link" href="#colors">컬러 시스템</a>
+          <a class="nav-link" href="#components">디자인 컴포넌트</a>
+        </nav>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="theme-toggle"
+          aria-label="테마 전환"
+        >
+          <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+          <span id="themeToggleText">저녁 모드</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <!-- ================================================================
+           Section 1: Interactive Mobile Prototype
+           ================================================================ -->
+      <section id="prototype">
+        <div class="prototype-layout">
+          <!-- Left Intro Column -->
+          <div class="hero-intro">
+            <div class="hero-badge">
+              <span class="hero-badge-dot"></span>
+              색과 조약돌 컨셉 · 3초 마음 기록
+            </div>
+
+            <h1 class="hero-title">
+              긴 일기 없이,<br />
+              <span>조약돌 하나</span>로<br />
+              남기는 오늘의 마음
+            </h1>
+
+            <p class="hero-subtitle">
+              부담스러운 글쓰기 대신 하루의 감정을 따뜻한 색과 둥근 조약돌로
+              달력에 채워요. 한 달이 지나면 나만의 감정 팔레트가 완성되고,
+              기록 직후엔 10초 호흡 리추얼로 하루를 부드럽게 마무리합니다.
+            </p>
+
+            <div class="hero-pills">
+              <span class="hero-pill">Warm Paper 라이트</span>
+              <span class="hero-pill">Evening Calm 다크</span>
+              <span class="hero-pill">Calm Sage 메인 컬러</span>
+              <span class="hero-pill">6가지 유기적 조약돌</span>
+            </div>
+          </div>
+
+          <!-- Center Interactive iPhone Mockup -->
+          <div class="phone-stage">
+            <div class="phone-frame" role="region" aria-label="마음결 모바일 앱 목업">
+              <div class="phone-screen">
+                <!-- Status Bar -->
+                <div class="status-bar">
+                  <span>21:36</span>
+                  <div class="dynamic-island" aria-hidden="true"></div>
+                  <div class="status-icons" aria-hidden="true">
+                    <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor">
+                      <rect x="0" y="6" width="2.4" height="4" rx="0.8" />
+                      <rect x="4" y="4" width="2.4" height="6" rx="0.8" />
+                      <rect x="8" y="2" width="2.4" height="8" rx="0.8" />
+                      <rect x="12" y="0" width="2.4" height="10" rx="0.8" />
+                    </svg>
+                    <svg width="20" height="10" viewBox="0 0 20 10" fill="none">
+                      <rect x="0.7" y="0.7" width="16.6" height="8.6" rx="2.5" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+                      <rect x="2.2" y="2.2" width="12" height="5.6" rx="1.2" fill="currentColor" />
+                      <path d="M18.6 3.2V6.8C19.4 6.5 19.4 3.5 18.6 3.2Z" fill="currentColor" opacity="0.45" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Scrollable Phone Content -->
+                <div class="phone-body">
+                  <!-- Tab 1: Calendar -->
+                  <section id="viewCalendar" class="app-view is-active" aria-label="감정 달력">
+                    <div class="app-topbar">
+                      <div class="app-greeting">
+                        <h2 class="app-title">마음결</h2>
+                        <span class="app-subtitle">오늘 내 마음은 어떤 색인가요?</span>
+                      </div>
+                      <div class="topbar-controls">
+                        <button
+                          id="cyclePeekBtn"
+                          type="button"
+                          class="cycle-peek-btn"
+                          aria-label="내 몸의 리듬 보기 토글"
+                          aria-pressed="false"
+                          title="내 몸의 리듬 보기"
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                          </svg>
+                        </button>
+                        <div class="seg-control" role="tablist" aria-label="달력 보기 전환">
+                          <button type="button" class="seg-btn is-active" data-cal-view="month">월간</button>
+                          <button type="button" class="seg-btn" data-cal-view="year">연간</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Cycle Summary Bar (shown when cycle tracking enabled) -->
+                    <div id="cycleSummaryCard" class="cycle-summary-card" hidden></div>
+
+                    <!-- Monthly View -->
+                    <div id="monthCard" class="cal-card">
+                      <div class="cal-nav-row">
+                        <button id="prevMonthBtn" type="button" class="icon-circle-btn" aria-label="이전 달">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <span id="currentMonthLabel" class="cal-month-label">2026년 12월</span>
+                        <button id="nextMonthBtn" type="button" class="icon-circle-btn" aria-label="다음 달">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                      </div>
+
+                      <div class="weekdays-row" aria-hidden="true">
+                        <div class="weekday-cell">일</div>
+                        <div class="weekday-cell">월</div>
+                        <div class="weekday-cell">화</div>
+                        <div class="weekday-cell">수</div>
+                        <div class="weekday-cell">목</div>
+                        <div class="weekday-cell">금</div>
+                        <div class="weekday-cell">토</div>
+                      </div>
+
+                      <div id="monthGrid" class="month-grid"></div>
+                      <div id="calLegend" class="cal-legend"></div>
+                      <div id="cycleLegend" class="cycle-legend" hidden>
+                        <span class="cycle-legend-item"><span class="cycle-legend-dot cycle-legend-dot--period"></span>생리 기록</span>
+                        <span class="cycle-legend-item"><span class="cycle-legend-dot cycle-legend-dot--predicted"></span>생리 예정</span>
+                        <span class="cycle-legend-item"><span class="cycle-legend-dot cycle-legend-dot--ovulation"></span>예상 배란일</span>
+                        <span class="cycle-legend-item"><span class="cycle-legend-dot cycle-legend-dot--fertile"></span>가임기</span>
+                      </div>
+                    </div>
+
+                    <!-- Year in Pixels View -->
+                    <div id="yearCard" class="cal-card" hidden>
+                      <div class="cal-nav-row" style="margin-bottom: 10px;">
+                        <span class="cal-month-label">2026년 마음 픽셀</span>
+                        <span class="app-subtitle">365일의 색</span>
+                      </div>
+                      <div id="yearGrid" class="year-wrap"></div>
+                      <div id="yearLegend" class="cal-legend"></div>
+                    </div>
+
+                    <!-- Selected Date Memory Card -->
+                    <div id="dailyCard" class="memory-card"></div>
+                  </section>
+
+                  <!-- Tab 2: Comforts & Good Moments -->
+                  <section id="viewComforts" class="app-view" aria-label="나의 취향과 기분 좋아진 일">
+                    <div class="app-topbar">
+                      <div class="app-greeting">
+                        <h2 class="app-title">나의 쉼표</h2>
+                        <span class="app-subtitle">나를 편안하게 하는 취향 · 기분 좋아진 일</span>
+                      </div>
+                    </div>
+
+                    <div class="comfort-composer">
+                      <div class="comfort-type-row" role="tablist" aria-label="기록 종류 선택">
+                        <button type="button" class="comfort-type-btn is-active" data-comfort-type="taste">편안한 취향</button>
+                        <button type="button" class="comfort-type-btn" data-comfort-type="moment">기분 좋아진 일</button>
+                      </div>
+                      <div class="comfort-input-row">
+                        <input
+                          id="comfortInput"
+                          type="text"
+                          class="comfort-text-input"
+                          maxlength="60"
+                          placeholder="나를 편안하게 하는 취향 적어두기"
+                        />
+                        <button id="comfortAddBtn" type="button" class="btn btn--primary btn--sm" style="flex-shrink:0;">담기</button>
+                      </div>
+                    </div>
+
+                    <div class="comfort-filter-row" role="tablist" aria-label="보관함 필터">
+                      <button type="button" class="comfort-filter-chip is-active" data-comfort-filter="all">전체</button>
+                      <button type="button" class="comfort-filter-chip" data-comfort-filter="taste">편안한 취향</button>
+                      <button type="button" class="comfort-filter-chip" data-comfort-filter="moment">기분 좋아진 일</button>
+                      <button type="button" class="comfort-filter-chip" data-comfort-filter="fav">즐겨찾기</button>
+                    </div>
+
+                    <div id="comfortList" class="comfort-list"></div>
+                  </section>
+
+                  <!-- Tab 3: Insights -->
+                  <section id="viewInsights" class="app-view" aria-label="월간 리포트">
+                    <div class="app-topbar">
+                      <div class="app-greeting">
+                        <h2 class="app-title">마음 리포트</h2>
+                        <span class="app-subtitle" id="insightsMonthSubtitle">2026년 12월의 감정 흐름</span>
+                      </div>
+                    </div>
+                    <div id="insightsContainer" style="display:flex;flex-direction:column;gap:14px;"></div>
+                  </section>
+
+                  <!-- Tab 4: Settings -->
+                  <section id="viewSettings" class="app-view" aria-label="설정">
+                    <div class="app-topbar">
+                      <div class="app-greeting">
+                        <h2 class="app-title">설정</h2>
+                        <span class="app-subtitle">내 속도에 맞게 다듬기</span>
+                      </div>
+                    </div>
+
+                    <div class="settings-group">
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">저녁 마음 알림</span>
+                          <span class="settings-row-desc">하루를 정리할 시간에 조용히 알려드려요</span>
+                        </div>
+                        <label class="ios-switch">
+                          <input id="settingReminder" type="checkbox" checked />
+                          <span class="ios-switch-track"></span>
+                        </label>
+                      </div>
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">알림 시간</span>
+                          <span class="settings-row-desc">탭해서 시간을 바꿔볼 수 있어요</span>
+                        </div>
+                        <button id="reminderTimeBtn" type="button" class="settings-pill-btn">
+                          <span id="reminderTimeLabel">오후 9:30</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="settings-group">
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">Face ID 잠금</span>
+                          <span class="settings-row-desc">나만의 기록을 기기에서 안전하게 보호</span>
+                        </div>
+                        <label class="ios-switch">
+                          <input id="settingBiometric" type="checkbox" />
+                          <span class="ios-switch-track"></span>
+                        </label>
+                      </div>
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">저녁 모드 (다크 테마)</span>
+                          <span class="settings-row-desc">상단 테마 토글과 실시간 연동됩니다</span>
+                        </div>
+                        <label class="ios-switch">
+                          <input id="settingDarkMode" type="checkbox" />
+                          <span class="ios-switch-track"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="settings-group">
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">월경 주기 · 배란일 표시</span>
+                          <span class="settings-row-desc">선택 사항 · 달력에 생리·배란 예상일 함께 표시</span>
+                        </div>
+                        <label class="ios-switch">
+                          <input id="settingCycleEnabled" type="checkbox" checked />
+                          <span class="ios-switch-track"></span>
+                        </label>
+                      </div>
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">직전 생리일 · 주기 설정</span>
+                          <span id="settingCycleSummary" class="settings-row-desc">28일 주기 · 직전 12.02</span>
+                        </div>
+                        <button id="openCycleSetupBtn" type="button" class="settings-pill-btn">설정</button>
+                      </div>
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">성별 · 시작 질문 다시 보기</span>
+                          <span class="settings-row-desc">처음 온보딩 선택 화면 미리보기</span>
+                        </div>
+                        <button id="openOnboardingBtn" type="button" class="settings-pill-btn">열기</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-group">
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">데이터 백업 (JSON)</span>
+                          <span class="settings-row-desc">로컬 우선 저장 · 언제든 내보내기</span>
+                        </div>
+                        <button id="exportJsonBtn" type="button" class="settings-pill-btn">내보내기</button>
+                      </div>
+                      <div class="settings-row">
+                        <div class="settings-row-info">
+                          <span class="settings-row-title">목업 데이터 초기화</span>
+                          <span class="settings-row-desc">처음 샘플 기록 상태로 되돌리기</span>
+                        </div>
+                        <button id="resetDemoBtn" type="button" class="settings-pill-btn" style="color:var(--mood-heavy-ink);background:var(--mood-heavy-soft);">초기화</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <!-- Floating '+' Check-in Button -->
+                <button id="fabCheckinBtn" type="button" class="phone-fab" aria-label="오늘 마음 기록하기">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+
+                <!-- Bottom Tab Bar -->
+                <nav class="phone-tabbar-wrap" aria-label="앱 하단 탭">
+                  <button type="button" class="tab-item is-active" data-tab="calendar">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="17" rx="4" />
+                      <path d="M8 2v4M16 2v4M3 10h18" />
+                    </svg>
+                    <span>달력</span>
+                  </button>
+                  <button type="button" class="tab-item" data-tab="comforts">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-5 5.2 5.2 0 0 1 9 5c-2 4.5-9 9-9 9Z" />
+                    </svg>
+                    <span>취향</span>
+                  </button>
+                  <button type="button" class="tab-item" data-tab="insights">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19h16" />
+                      <rect x="6" y="11" width="3.5" height="6" rx="1.2" />
+                      <rect x="10.8" y="6" width="3.5" height="11" rx="1.2" />
+                      <rect x="15.5" y="9" width="3.5" height="8" rx="1.2" />
+                    </svg>
+                    <span>리포트</span>
+                  </button>
+                  <button type="button" class="tab-item" data-tab="settings">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                    </svg>
+                    <span>설정</span>
+                  </button>
+                </nav>
+
+                <!-- Check-in Bottom Sheet -->
+                <div id="sheetBackdrop" class="sheet-backdrop"></div>
+                <div id="checkinSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-label="감정 체크인">
+                  <div class="sheet-handle"></div>
+                  <div class="sheet-header">
+                    <div>
+                      <span id="sheetDateLabel" class="sheet-date">2026년 12월 23일 (수)</span>
+                      <h3 class="sheet-title">오늘 마음은 어땠나요?</h3>
+                    </div>
+                    <button id="sheetCloseBtn" type="button" class="icon-circle-btn" aria-label="닫기">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+
+                  <div>
+                    <span class="sheet-section-label">감정 조약돌 선택 (필수)</span>
+                    <div id="sheetMoodGrid" class="sheet-mood-grid"></div>
+                  </div>
+
+                  <div>
+                    <span class="sheet-section-label">상황 태그 (선택 · 여러 개 가능)</span>
+                    <div id="sheetTagGrid" class="tag-row"></div>
+                  </div>
+
+                  <div>
+                    <span class="sheet-section-label">오늘 기분 좋아진 일 · 나를 편안하게 한 것 (선택)</span>
+                    <div id="sheetComfortQuickRow" class="sheet-comfort-chips"></div>
+                    <input
+                      id="sheetGoodThingInput"
+                      type="text"
+                      class="comfort-text-input"
+                      style="width:100%;"
+                      maxlength="60"
+                      placeholder="예: 따뜻한 차 한 잔, 퇴근길 노을 보기"
+                    />
+                    <label class="sheet-save-comfort-check">
+                      <input id="sheetSyncComfort" type="checkbox" checked />
+                      <span>나의 쉼표(취향) 보관함에도 함께 남기기</span>
+                    </label>
+                  </div>
+
+                  <div id="sheetCycleWrap" class="sheet-cycle-wrap" hidden>
+                    <label class="sheet-cycle-check">
+                      <input id="sheetPeriodStartCheck" type="checkbox" />
+                      <span>🌙 이 날을 리듬(생리) 시작일로 기록</span>
+                    </label>
+                  </div>
+
+                  <div>
+                    <span class="sheet-section-label">한 줄 메모 (선택)</span>
+                    <div class="memo-input-wrap">
+                      <textarea
+                        id="sheetMemoInput"
+                        class="memo-input"
+                        rows="2"
+                        maxlength="80"
+                        placeholder="지금 떠오르는 마음을 짧게 남겨보세요"
+                      ></textarea>
+                      <div id="sheetMemoCount" class="memo-count">0 / 80</div>
+                    </div>
+                  </div>
+
+                  <div class="sheet-actions">
+                    <button id="sheetDeleteBtn" type="button" class="btn btn--danger-ghost" hidden>삭제</button>
+                    <button id="sheetSaveBtn" type="button" class="btn btn--primary btn--full">마음 담기</button>
+                  </div>
+                </div>
+
+                <!-- Breathing Ritual Overlay -->
+                <div id="ritualOverlay" class="ritual-overlay" role="dialog" aria-modal="true" aria-label="호흡 리추얼">
+                  <div class="ritual-stage">
+                    <div class="ritual-ring ritual-ring--outer"></div>
+                    <div class="ritual-ring"></div>
+                    <div class="ritual-core">
+                      <span id="ritualPebble" class="pebble pebble--xl pebble--calm" style="width:104px;height:96px;display:flex;align-items:center;justify-content:center;">
+                        <span id="ritualTimer" class="ritual-timer">4</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div id="ritualPhase" class="ritual-phase">천천히 들이쉬세요 · 4초</div>
+                  <h3 id="ritualTitle" class="ritual-title">오늘의 마음을 소중히 담았어요</h3>
+                  <p id="ritualMessage" class="ritual-message"></p>
+                  <span id="ritualCycleCount" class="ritual-cycle">4초 들이쉬기 · 6초 내쉬기 리듬</span>
+                  <div id="ritualComfortBox" class="ritual-comfort-box" hidden>
+                    <div class="ritual-comfort-head">
+                      <span class="ritual-comfort-eyebrow">내가 적어둔 편안한 취향</span>
+                      <button id="ritualShuffleBtn" type="button" class="ritual-shuffle-btn">다른 취향</button>
+                    </div>
+                    <p id="ritualComfortText" class="ritual-comfort-text"></p>
+                  </div>
+                  <button id="ritualCloseBtn" type="button" class="btn btn--primary" style="min-width: 180px;">달력으로 돌아가기</button>
+                </div>
+
+                <!-- Onboarding Gender Opt-in & Cycle Setup Modal -->
+                <div id="cycleModalBackdrop" class="cycle-modal-backdrop"></div>
+                <div id="cycleModal" class="cycle-modal" role="dialog" aria-modal="true" aria-label="월경 주기 설정">
+                  <!-- Step 1: Gentle Opt-in -->
+                  <div id="cycleStepOptin" class="cycle-step">
+                    <div class="cycle-modal-head">
+                      <div>
+                        <span class="cycle-modal-eyebrow">선택 설정 · 언제든 변경 가능</span>
+                        <h3 class="cycle-modal-title">마음결 시작 설정</h3>
+                      </div>
+                      <button id="cycleModalCloseBtn" type="button" class="icon-circle-btn" aria-label="닫기">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <p class="cycle-modal-desc">
+                      혹시 여성이신가요? 원하신다면 생리 일정과 배란일, 다음 예상 생리일도
+                      감정 달력에 함께 표시해 드릴게요.
+                    </p>
+                    <button id="optinYesBtn" type="button" class="optin-choice-card optin-choice-card--primary">
+                      <span class="optin-choice-title">네, 여성이고 월경 주기도 기록할래요</span>
+                      <span class="optin-choice-sub">직전 생리일 입력 → 배란일·다음 생리일 자동 계산</span>
+                    </button>
+                    <button id="optinNoBtn" type="button" class="optin-choice-card">
+                      <span class="optin-choice-title">괜찮아요, 감정 달력만 쓸래요</span>
+                      <span class="optin-choice-sub">주기 관련 표시 없이 감정·취향 기록만 깔끔하게 사용</span>
+                    </button>
+                    <p class="cycle-disclaimer">
+                      모든 기록은 기기 안에만 안전하게 저장되며, 설정에서 언제든 켜고 끌 수 있어요.
+                    </p>
+                  </div>
+
+                  <!-- Step 2: Last Period & Cycle Length Setup -->
+                  <div id="cycleStepConfig" class="cycle-step" hidden>
+                    <div class="cycle-modal-head">
+                      <div>
+                        <span class="cycle-modal-eyebrow">주기 계산 설정</span>
+                        <h3 class="cycle-modal-title">직전 생리일과 주기를 알려주세요</h3>
+                      </div>
+                      <button id="cycleConfigCloseBtn" type="button" class="icon-circle-btn" aria-label="닫기">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+
+                    <div>
+                      <span class="sheet-section-label">직전 생리 시작일</span>
+                      <input id="cycleLastStartInput" type="date" class="cycle-date-input" value="2026-12-02" />
+                    </div>
+
+                    <div class="stepper-grid">
+                      <div class="stepper-box">
+                        <span class="stepper-label">평균 주기</span>
+                        <div class="stepper-row">
+                          <button id="cycleLenMinus" type="button" class="stepper-btn" aria-label="주기 하루 줄이기">-</button>
+                          <span id="cycleLenValue" class="stepper-value">28일</span>
+                          <button id="cycleLenPlus" type="button" class="stepper-btn" aria-label="주기 하루 늘리기">+</button>
+                        </div>
+                      </div>
+                      <div class="stepper-box">
+                        <span class="stepper-label">평균 생리 기간</span>
+                        <div class="stepper-row">
+                          <button id="periodLenMinus" type="button" class="stepper-btn" aria-label="기간 하루 줄이기">-</button>
+                          <span id="periodLenValue" class="stepper-value">5일</span>
+                          <button id="periodLenPlus" type="button" class="stepper-btn" aria-label="기간 하루 늘리기">+</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="cyclePreviewBox" class="cycle-preview-box">
+                      <div class="cycle-preview-row">
+                        <span class="cycle-preview-lbl">
+                          <span class="cycle-legend-dot cycle-legend-dot--ovulation"></span>
+                          예상 배란일 · 가임기
+                        </span>
+                        <span id="previewOvulation" class="cycle-preview-val">12.16 (12.11~12.17)</span>
+                      </div>
+                      <div class="cycle-preview-row">
+                        <span class="cycle-preview-lbl">
+                          <span class="cycle-legend-dot cycle-legend-dot--predicted"></span>
+                          다음 예상 생리일
+                        </span>
+                        <span id="previewNextPeriod" class="cycle-preview-val">12.30 (D-7)</span>
+                      </div>
+                    </div>
+
+                    <p class="cycle-disclaimer">
+                      평균 주기를 바탕으로 계산한 예상일이며, 의학적 진단·피임 목적은 아닙니다.
+                    </p>
+
+                    <div class="sheet-actions">
+                      <button id="cycleBackBtn" type="button" class="btn btn--ghost">이전</button>
+                      <button id="cycleSaveBtn" type="button" class="btn btn--primary btn--full">달력에 반영하기</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="home-indicator" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Interactive Guide Card -->
+          <aside class="guide-panel">
+            <h2 class="guide-panel-title">
+              <span class="pebble pebble--xs pebble--calm"></span>
+              직접 눌러서 체험해보세요
+            </h2>
+            <ol class="guide-list">
+              <li class="guide-item">
+                <span class="guide-num">1</span>
+                <span>달력의 <strong>날짜</strong>를 눌러 그날의 조약돌 기록과 한 줄 메모를 확인하세요.</span>
+              </li>
+              <li class="guide-item">
+                <span class="guide-num">2</span>
+                <span><strong>오늘(23일)</strong> 또는 하단 <strong>+ 버튼</strong>을 눌러 3초 체크인 시트를 열어보세요.</span>
+              </li>
+              <li class="guide-item">
+                <span class="guide-num">3</span>
+                <span><strong>취향 탭</strong>에 나를 편안하게 하는 취향과 기분 좋아진 일을 모아보세요.</span>
+              </li>
+              <li class="guide-item">
+                <span class="guide-num">4</span>
+                <span>지침·불안·속상한 날 저장 시, <strong>호흡 리추얼</strong>에 내가 적어둔 취향이 함께 떠올라요.</span>
+              </li>
+              <li class="guide-item">
+                <span class="guide-num">5</span>
+                <span>상단 <strong>월간 / 연간</strong> 토글과 <strong>리포트 탭</strong>에서 실시간 통계 변화를 확인하세요.</span>
+              </li>
+            </ol>
+
+            <div class="guide-divider"></div>
+
+            <div class="guide-mood-strip" aria-label="6가지 감정 조약돌">
+              <span class="pebble pebble--sm pebble--calm" title="평온"></span>
+              <span class="pebble pebble--sm pebble--joy" title="기쁨"></span>
+              <span class="pebble pebble--sm pebble--neutral" title="보통"></span>
+              <span class="pebble pebble--sm pebble--tired" title="지침"></span>
+              <span class="pebble pebble--sm pebble--anxious" title="불안"></span>
+              <span class="pebble pebble--sm pebble--heavy" title="속상"></span>
+            </div>
+
+            <button id="launchOnboardingGuideBtn" type="button" class="btn btn--sm cycle-guide-btn">
+              성별 질문 · 생리 주기 설정 체험하기
+            </button>
+
+            <p class="guide-tip">
+              평소엔 <strong>순수한 감정 달력</strong>만 깔끔하게 보이며, 상단 <strong>🌙 버튼</strong>을 누를 때만
+              주기·배란일·예상일이 스르륵 나타납니다. 리포트 탭에서도 필요할 때만 펼쳐 볼 수 있어요.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Section 2: Main Color & Mood Palette
+           ================================================================ -->
+      <section id="colors">
+        <div class="section-header">
+          <span class="section-eyebrow">Color System</span>
+          <h2 class="section-title">메인 컬러 &amp; 감정 팔레트</h2>
+          <p class="section-desc">
+            눈의 피로를 낮추는 따뜻한 종이 톤(Warm Paper) 위에 차분한 세이지 그린(Calm Sage)을 중심으로
+            설계했습니다. 각 카드를 클릭하면 HEX 코드가 클립보드에 복사됩니다.
+          </p>
+        </div>
+
+        <div id="colorSystemRoot"></div>
+      </section>
+
+      <!-- ================================================================
+           Section 3: Design Component Library
+           ================================================================ -->
+      <section id="components">
+        <div class="section-header">
+          <span class="section-eyebrow">Component Library</span>
+          <h2 class="section-title">디자인 컴포넌트 가이드</h2>
+          <p class="section-desc">
+            마음결 앱 전반에 일관되게 사용되는 핵심 UI 요소입니다.
+            조약돌 선택, 태그, 토글, 세그먼트 컨트롤은 직접 눌러 상태를 확인할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="component-grid">
+          <!-- Typography -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">타이포그래피 (Pretendard)</h3>
+              <span class="comp-subtitle">Type Scale</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:1.5rem;font-weight:700;letter-spacing:-0.03em;">오늘의 마음결</span>
+              <span class="type-meta">Display · 24px / 700</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:1.15rem;font-weight:700;letter-spacing:-0.02em;">2026년 12월 기록</span>
+              <span class="type-meta">Title · 18px / 700</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:0.9rem;color:var(--text-primary);">찬바람 속에서도 따뜻한 차 한 잔에 마음이 놓였다.</span>
+              <span class="type-meta">Body · 14.5px / 400</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">오후 9:30 · 로컬 기기에 안전하게 저장됨</span>
+              <span class="type-meta">Caption · 12px / 600</span>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">버튼 &amp; 플로팅 액션</h3>
+              <span class="comp-subtitle">Buttons / FAB</span>
+            </div>
+            <div class="comp-row">
+              <button type="button" class="btn btn--primary">마음 담기</button>
+              <button type="button" class="btn btn--secondary">기록 수정</button>
+              <button type="button" class="btn btn--ghost">닫기</button>
+            </div>
+            <div class="comp-row">
+              <button type="button" class="btn btn--primary btn--sm">오늘 기록</button>
+              <button type="button" class="btn btn--danger-ghost btn--sm">삭제</button>
+              <button type="button" class="btn btn--primary" disabled>비활성</button>
+              <button type="button" class="fab-demo" aria-label="FAB 예시">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mood Pebbles -->
+          <div class="comp-card comp-card--wide">
+            <div class="comp-head">
+              <h3 class="comp-title">감정 조약돌 선택 칩</h3>
+              <span class="comp-subtitle">Mood Pebble · 6 Silhouettes</span>
+            </div>
+            <div id="componentMoodRow" class="pebble-demo-row"></div>
+            <div class="comp-row" style="padding-top:4px;">
+              <span class="app-subtitle" style="margin-right:6px;">크기 토큰:</span>
+              <span class="pebble pebble--xs pebble--calm" title="xs 12px"></span>
+              <span class="pebble pebble--sm pebble--joy" title="sm 22px"></span>
+              <span class="pebble pebble--md pebble--tired" title="md 36px"></span>
+              <span class="pebble pebble--lg pebble--anxious" title="lg 50px"></span>
+            </div>
+          </div>
+
+          <!-- Situation Tags -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">상황 태그 필</h3>
+              <span class="comp-subtitle">Tag Pill · Multi-select</span>
+            </div>
+            <div id="componentTagRow" class="tag-row"></div>
+            <span class="guide-tip">각 태그를 클릭해 기본/선택 상태를 전환해보세요.</span>
+          </div>
+
+          <!-- Calendar Cell States -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">달력 날짜 셀 상태</h3>
+              <span class="comp-subtitle">Calendar Day Cell</span>
+            </div>
+            <div class="cell-demo-grid">
+              <div class="cell-demo-box">
+                <div class="day-cell">
+                  <span class="day-num">14</span>
+                  <span class="day-pebble-slot"><span class="day-dot-empty"></span></span>
+                </div>
+                <span class="cell-demo-label">빈 날</span>
+              </div>
+              <div class="cell-demo-box">
+                <div class="day-cell">
+                  <span class="day-num">18</span>
+                  <span class="day-pebble-slot"><span class="pebble pebble--sm pebble--calm"></span></span>
+                </div>
+                <span class="cell-demo-label">기록 완료</span>
+              </div>
+              <div class="cell-demo-box">
+                <div class="day-cell is-today">
+                  <span class="day-num">23</span>
+                  <span class="day-pebble-slot"><span class="day-dot-today">+</span></span>
+                </div>
+                <span class="cell-demo-label">오늘</span>
+              </div>
+              <div class="cell-demo-box">
+                <div class="day-cell is-selected">
+                  <span class="day-num">21</span>
+                  <span class="day-pebble-slot"><span class="pebble pebble--sm pebble--joy"></span></span>
+                </div>
+                <span class="cell-demo-label">선택됨</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comforts & Good Moments Component Showcase -->
+          <div class="comp-card comp-card--wide">
+            <div class="comp-head">
+              <h3 class="comp-title">나의 쉼표 · 취향 &amp; 기분 좋아진 일 컴포넌트</h3>
+              <span class="comp-subtitle">Comfort Archive &amp; Callout</span>
+            </div>
+            <div class="comp-comfort-grid">
+              <div class="comp-comfort-col">
+                <div class="comfort-card">
+                  <div class="comfort-card-body">
+                    <div class="comfort-card-meta">
+                      <span class="comfort-badge">편안한 취향</span>
+                      <span class="comfort-date">언제든 꺼내보기</span>
+                    </div>
+                    <p class="comfort-text">따뜻한 루이보스 차 한 잔 마시기</p>
+                  </div>
+                  <div class="comfort-actions">
+                    <button
+                      id="componentComfortDemoStar"
+                      type="button"
+                      class="comfort-star-btn is-fav"
+                      aria-label="즐겨찾기 토글 예시"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="comfort-card comfort-card--moment">
+                  <div class="comfort-card-body">
+                    <div class="comfort-card-meta">
+                      <span class="comfort-badge comfort-badge--moment">기분 좋아진 일</span>
+                      <span class="comfort-date">2026.12.21</span>
+                    </div>
+                    <p class="comfort-text">동짓날 따뜻한 팥죽을 함께 나눠 먹었다</p>
+                  </div>
+                </div>
+              </div>
+              <div class="comp-comfort-col">
+                <div class="memory-good-callout">
+                  <span class="memory-good-dot" aria-hidden="true"></span>
+                  <div>
+                    <span class="memory-good-label">기분 좋아진 일 · 나를 편안하게 한 것</span>
+                    <span class="memory-good-text">퇴근길 노을 색이 예뻐서 잠깐 멈춰 바라봤다</span>
+                  </div>
+                </div>
+                <div class="ritual-comfort-box" style="max-width:none;">
+                  <div class="ritual-comfort-head">
+                    <span class="ritual-comfort-eyebrow">내가 적어둔 편안한 취향 (힘든 날 리추얼 제안)</span>
+                    <span class="ritual-shuffle-btn">다른 취향</span>
+                  </div>
+                  <p class="ritual-comfort-text">비 오는 날 잔잔한 피아노 플레이리스트</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cycle Tracking & Onboarding Component Showcase -->
+          <div class="comp-card comp-card--wide">
+            <div class="comp-head">
+              <h3 class="comp-title">월경 주기 · 배란일 &amp; 온보딩 컴포넌트</h3>
+              <span class="comp-subtitle">Cycle Markers &amp; Opt-in</span>
+            </div>
+            <div class="comp-comfort-grid">
+              <div class="comp-comfort-col">
+                <div class="cycle-summary-card">
+                  <div class="cycle-summary-metrics">
+                    <span class="cycle-metric-pill cycle-metric-pill--day">주기 22일차</span>
+                    <span class="cycle-metric-pill cycle-metric-pill--period">다음 생리 12.30 · D-7</span>
+                    <span class="cycle-metric-pill cycle-metric-pill--ovulation">배란일 12.16</span>
+                  </div>
+                  <span class="cycle-settings-link">주기 설정</span>
+                </div>
+                <div class="cell-demo-grid">
+                  <div class="cell-demo-box">
+                    <div class="day-cell is-period-day">
+                      <span class="day-cycle-mark day-cycle-mark--period"></span>
+                      <span class="day-num">2</span>
+                      <span class="day-pebble-slot"><span class="pebble pebble--sm pebble--joy"></span></span>
+                    </div>
+                    <span class="cell-demo-label">생리 기록</span>
+                  </div>
+                  <div class="cell-demo-box">
+                    <div class="day-cell is-ovulation-day">
+                      <span class="day-cycle-mark day-cycle-mark--ovulation"></span>
+                      <span class="day-num">16</span>
+                      <span class="day-pebble-slot"><span class="pebble pebble--sm pebble--tired"></span></span>
+                    </div>
+                    <span class="cell-demo-label">예상 배란일</span>
+                  </div>
+                  <div class="cell-demo-box">
+                    <div class="day-cell">
+                      <span class="day-cycle-mark day-cycle-mark--fertile"></span>
+                      <span class="day-num">14</span>
+                      <span class="day-pebble-slot"><span class="pebble pebble--sm pebble--neutral"></span></span>
+                    </div>
+                    <span class="cell-demo-label">가임기</span>
+                  </div>
+                  <div class="cell-demo-box">
+                    <div class="day-cell">
+                      <span class="day-cycle-mark day-cycle-mark--predicted"></span>
+                      <span class="day-num">30</span>
+                      <span class="day-pebble-slot"><span class="day-dot-empty"></span></span>
+                    </div>
+                    <span class="cell-demo-label">생리 예정</span>
+                  </div>
+                </div>
+              </div>
+              <div class="comp-comfort-col">
+                <div class="optin-choice-card optin-choice-card--primary" style="cursor:default;">
+                  <span class="optin-choice-title">혹시 여성이신가요? (선택 온보딩)</span>
+                  <span class="optin-choice-sub">원하신다면 직전 생리일을 입력해 배란일·다음 예상 생리일을 함께 표시합니다.</span>
+                </div>
+                <div class="peek-demo-wrap">
+                  <span style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);">시크릿 리듬 토글 (원탭 숨김)</span>
+                  <button id="componentPeekDemoBtn" type="button" class="peek-demo-btn" aria-pressed="false">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                    </svg>
+                    <span id="componentPeekDemoLabel">평소: 숨김</span>
+                  </button>
+                </div>
+                <div class="memory-cycle-bar">
+                  <span class="memory-cycle-status memory-cycle-status--period">
+                    <span class="cycle-legend-dot cycle-legend-dot--period"></span>
+                    생리 2일차 · 기록됨
+                  </span>
+                  <span class="memory-cycle-toggle is-active">시작일 해제</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Input & Toggles -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">입력 필드 · 스위치 · 세그먼트</h3>
+              <span class="comp-subtitle">Inputs &amp; Controls</span>
+            </div>
+            <div class="comp-row" style="justify-content:space-between;">
+              <div id="componentSegDemo" class="seg-control">
+                <button type="button" class="seg-btn is-active" data-demo-seg="month">월간</button>
+                <button type="button" class="seg-btn" data-demo-seg="year">연간</button>
+              </div>
+              <div class="comp-row">
+                <label class="ios-switch" aria-label="스위치 켜짐 예시">
+                  <input type="checkbox" checked />
+                  <span class="ios-switch-track"></span>
+                </label>
+                <label class="ios-switch" aria-label="스위치 꺼짐 예시">
+                  <input type="checkbox" />
+                  <span class="ios-switch-track"></span>
+                </label>
+              </div>
+            </div>
+            <div class="memo-input-wrap">
+              <textarea
+                id="componentDemoMemo"
+                class="memo-input"
+                rows="2"
+                maxlength="80"
+                placeholder="한 줄 메모 입력 필드 미리보기..."
+              >점심 산책 15분 했더니 머리가 훨씬 가벼워졌다.</textarea>
+            </div>
+          </div>
+
+          <!-- Breathing Micro-Component -->
+          <div class="comp-card">
+            <div class="comp-head">
+              <h3 class="comp-title">호흡 리추얼 마이크로 위젯</h3>
+              <span class="comp-subtitle">4-6 Breathing Pulse</span>
+            </div>
+            <div class="breathing-demo-box">
+              <div class="breathing-mini-stage" aria-hidden="true">
+                <div class="breathing-mini-ring"></div>
+                <span class="pebble pebble--calm breathing-mini-core"></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <strong style="font-size:0.92rem;">부드러운 10초 리듬</strong>
+                <span style="font-size:0.8rem;color:var(--text-secondary);">
+                  4초간 숨을 들이쉬고, 6초간 길게 내쉬며
+                  부교감 신경을 안정시킵니다.
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>마음결 (Maumgyeol) · UI/UX Design Mockup &amp; Design System</span>
+      <span>외부 빌드 없이 로컬 브라우저에서 바로 열 수 있는 정적 프로토타입</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
