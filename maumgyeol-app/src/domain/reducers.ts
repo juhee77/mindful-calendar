@@ -1,4 +1,6 @@
 import { clampCycleLength, clampPeriodLength, toggleLoggedStart } from "./cycle";
+import { DEFAULT_TAGS } from "./moods";
+import { MAX_CUSTOM_TAGS, validateTagName } from "./validation";
 import type {
   AppSettings,
   ComfortItem,
@@ -216,6 +218,45 @@ export function updateSettings(
     settings: {
       ...state.settings,
       ...patch,
+    },
+  };
+}
+
+export function addCustomTag(
+  state: PersistedDataV1,
+  rawTag: string
+): PersistedDataV1 {
+  const existingCustom = state.settings.customTags ?? [];
+  if (existingCustom.length >= MAX_CUSTOM_TAGS) {
+    return state;
+  }
+  const allTags = [...DEFAULT_TAGS, ...existingCustom];
+  const validated = validateTagName(rawTag, allTags);
+  if (!validated.ok) {
+    return state;
+  }
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      customTags: [...existingCustom, validated.value],
+    },
+  };
+}
+
+export function removeCustomTag(
+  state: PersistedDataV1,
+  tag: string
+): PersistedDataV1 {
+  const existingCustom = state.settings.customTags ?? [];
+  if (!existingCustom.includes(tag)) {
+    return state;
+  }
+  return {
+    ...state,
+    settings: {
+      ...state.settings,
+      customTags: existingCustom.filter((t) => t !== tag),
     },
   };
 }

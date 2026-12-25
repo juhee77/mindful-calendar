@@ -62,6 +62,7 @@ export interface AppSettings {
   readonly reminderEnabled: boolean;
   readonly reminderTime: string;
   readonly biometricEnabled: boolean;
+  readonly customTags?: readonly string[];
 }
 
 export interface PersistedDataV1 {
@@ -115,4 +116,9 @@ export interface MonthlyInsights {
     readonly count: number;
     readonly dominantMood: MoodId;
   }[];
+}
+
+export interface MoodSearchResult {
+  readonly dateKey: string;
+  readonly entry: MoodEntry;
 }

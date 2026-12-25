@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeMonthlyInsights } from "../insights";
+import { computeMonthlyInsights, searchMoodEntries } from "../insights";
 import type { MoodEntry } from "../types";
 
 describe("computeMonthlyInsights", () => {
@@ -39,5 +39,49 @@ describe("computeMonthlyInsights", () => {
       count: 2,
       dominantMood: "calm",
     });
+  });
+});
+
+describe("searchMoodEntries", () => {
+  const entries: Readonly<Record<string, MoodEntry>> = {
+    "2026-12-01": {
+      mood: "calm",
+      tags: ["휴식", "독서"],
+      goodThing: "따뜻한 루이보스 차",
+      memo: "조용히 보내며 마음을 정리했다",
+      updatedAt: "",
+    },
+    "2026-12-10": {
+      mood: "joy",
+      tags: ["산책", "Music"],
+      goodThing: "노을 아래 산책",
+      memo: "기분이 환해졌다",
+      updatedAt: "",
+    },
+    "2026-12-05": {
+      mood: "tired",
+      tags: ["일"],
+      goodThing: "",
+      memo: "야근 후 피곤해서 일찍 잠들었다",
+      updatedAt: "",
+    },
+  };
+
+  it("returns empty list for blank query", () => {
+    expect(searchMoodEntries(entries, "")).toEqual([]);
+    expect(searchMoodEntries(entries, "   ")).toEqual([]);
+  });
+
+  it("matches memo, goodThing, tags (with or without #), and mood labels sorted newest first", () => {
+    expect(searchMoodEntries(entries, "산책").map((r) => r.dateKey)).toEqual(["2026-12-10"]);
+    expect(searchMoodEntries(entries, "#휴식").map((r) => r.dateKey)).toEqual(["2026-12-01"]);
+    expect(searchMoodEntries(entries, "music").map((r) => r.dateKey)).toEqual(["2026-12-10"]);
+    expect(searchMoodEntries(entries, "루이보스").map((r) => r.dateKey)).toEqual(["2026-12-01"]);
+    expect(searchMoodEntries(entries, "평온").map((r) => r.dateKey)).toEqual(["2026-12-01"]);
+    expect(searchMoodEntries(entries, "다").map((r) => r.dateKey)).toEqual([
+      "2026-12-10",
+      "2026-12-05",
+      "2026-12-01",
+    ]);
   });
 });

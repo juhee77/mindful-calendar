@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   addComfortItem,
+  addCustomTag,
   declineCycleOnboarding,
   deleteComfortItem,
   deleteMoodEntry,
+  removeCustomTag,
   saveCycleConfig,
   toggleComfortFavorite,
   toggleCyclePeek,
@@ -170,5 +172,28 @@ describe("reducers (immutability & business rules)", () => {
 
     const toggled = togglePeriodStartDate(drawerOn, "2026-12-23");
     expect(toggled.cycle.loggedStarts).toContain("2026-12-23");
+  });
+
+  it("adds and removes custom tags immutably with deduplication and max limit", () => {
+    const base = makeBase();
+    const added = addCustomTag(base, "  #카페  ");
+    expect(base.settings.customTags).toBeUndefined();
+    expect(added.settings.customTags).toEqual(["카페"]);
+
+    // Duplicate of default tag or existing custom tag is a no-op
+    expect(addCustomTag(added, "수면")).toBe(added);
+    expect(addCustomTag(added, "#카페")).toBe(added);
+    expect(addCustomTag(added, "   ")).toBe(added);
+
+    // Respects max 20 custom tags
+    let filled = added;
+    for (let i = 0; i < 25; i++) {
+      filled = addCustomTag(filled, `태그${i}`);
+    }
+    expect(filled.settings.customTags).toHaveLength(20);
+
+    const removed = removeCustomTag(added, "카페");
+    expect(removed.settings.customTags).toEqual([]);
+    expect(added.settings.customTags).toEqual(["카페"]);
   });
 });

@@ -12,6 +12,8 @@ import type {
 export const MAX_MEMO_LENGTH = 80;
 export const MAX_GOOD_THING_LENGTH = 60;
 export const MAX_COMFORT_LENGTH = 60;
+export const MAX_TAG_LENGTH = 14;
+export const MAX_CUSTOM_TAGS = 20;
 
 export type ValidationResult<T> =
   | { readonly ok: true; readonly value: T }
@@ -51,6 +53,26 @@ export function validateComfortText(raw: string): ValidationResult<string> {
     };
   }
   return { ok: true, value: trimmed };
+}
+
+export function validateTagName(
+  raw: string,
+  existingTags: readonly string[]
+): ValidationResult<string> {
+  const cleaned = raw.trim().replace(/^#+/, "").trim();
+  if (!cleaned) {
+    return { ok: false, error: "태그 이름을 입력해 주세요." };
+  }
+  if (cleaned.length > MAX_TAG_LENGTH) {
+    return {
+      ok: false,
+      error: `태그는 최대 ${MAX_TAG_LENGTH}자까지 입력할 수 있어요.`,
+    };
+  }
+  if (existingTags.includes(cleaned)) {
+    return { ok: false, error: "이미 있는 태그예요." };
+  }
+  return { ok: true, value: cleaned };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -123,6 +145,21 @@ function parseSettings(raw: unknown): AppSettings | null {
     typeof raw.biometricEnabled !== "boolean"
   ) {
     return null;
+  }
+  if (raw.customTags !== undefined) {
+    if (
+      !Array.isArray(raw.customTags) ||
+      !raw.customTags.every((t) => typeof t === "string" && t.trim().length > 0)
+    ) {
+      return null;
+    }
+    return {
+      theme: raw.theme,
+      reminderEnabled: raw.reminderEnabled,
+      reminderTime: raw.reminderTime,
+      biometricEnabled: raw.biometricEnabled,
+      customTags: raw.customTags.map((t) => t.trim()),
+    };
   }
   return {
     theme: raw.theme,

@@ -6,7 +6,11 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/domain/**/*.ts", "src/services/storage/**/*.ts"],
+      include: [
+        "src/domain/**/*.ts",
+        "src/services/storage/**/*.ts",
+        "src/services/notifications/timeParser.ts",
+      ],
       exclude: [
         "src/**/*.test.ts",
         "src/domain/types.ts",

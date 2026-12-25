@@ -1,8 +1,9 @@
-import React, { useMemo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../../components/Icons";
 import { OrganicPebble } from "../../components/OrganicPebble";
 import { formatMonthDay } from "../../domain/dateUtils";
-import { computeMonthlyInsights } from "../../domain/insights";
+import { computeMonthlyInsights, searchMoodEntries } from "../../domain/insights";
 import { MOOD_MAP } from "../../domain/moods";
 import { useApp } from "../../store/AppContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -10,11 +11,26 @@ import { RADII } from "../../theme/tokens";
 
 export function InsightsScreen() {
   const theme = useTheme();
-  const { data, cycleSchedule, year, month, toggleInsightsDrawer } = useApp();
+  const {
+    data,
+    cycleSchedule,
+    year,
+    month,
+    shiftMonth,
+    jumpToDate,
+    setActiveTab,
+    toggleInsightsDrawer,
+  } = useApp();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const insights = useMemo(
     () => computeMonthlyInsights(data.entries, year, month),
     [data.entries, year, month]
+  );
+
+  const searchResults = useMemo(
+    () => searchMoodEntries(data.entries, searchQuery),
+    [data.entries, searchQuery]
   );
 
   const topMoodDef = insights.topMood ? MOOD_MAP[insights.topMood] : null;
@@ -25,11 +41,115 @@ export function InsightsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View>
-        <Text style={[styles.title, { color: theme.textPrimary }]}>마음 리포트</Text>
-        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-          {year}년 {month}월의 감정 흐름
-        </Text>
+      <View style={styles.headerRow}>
+        <View>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>마음 리포트</Text>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+            {year}년 {month}월의 감정 흐름
+          </Text>
+        </View>
+        <View style={styles.monthNav}>
+          <Pressable
+            accessibilityLabel="이전 달 리포트"
+            onPress={() => shiftMonth(-1)}
+            style={[styles.navBtn, { backgroundColor: theme.subtle }]}
+          >
+            <ChevronLeftIcon size={16} color={theme.textSecondary} />
+          </Pressable>
+          <Text style={[styles.monthNavLabel, { color: theme.textPrimary }]}>
+            {month}월
+          </Text>
+          <Pressable
+            accessibilityLabel="다음 달 리포트"
+            onPress={() => shiftMonth(1)}
+            style={[styles.navBtn, { backgroundColor: theme.subtle }]}
+          >
+            <ChevronRightIcon size={16} color={theme.textSecondary} />
+          </Pressable>
+        </View>
+      </View>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.textPrimary }]}>기록 검색</Text>
+        <View
+          style={[
+            styles.searchBox,
+            { backgroundColor: theme.subtle, borderColor: theme.border },
+          ]}
+        >
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="메모, 태그(#산책), 감정으로 검색"
+            placeholderTextColor={theme.textMuted}
+            returnKeyType="search"
+            style={[styles.searchInput, { color: theme.textPrimary }]}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              accessibilityLabel="검색어 지우기"
+              hitSlop={6}
+              onPress={() => setSearchQuery("")}
+            >
+              <CloseIcon size={14} color={theme.textMuted} />
+            </Pressable>
+          )}
+        </View>
+        {searchQuery.trim().length > 0 && (
+          searchResults.length > 0 ? (
+            <View style={styles.searchResultList}>
+              <Text style={[styles.resultCount, { color: theme.textMuted }]}>
+                검색 결과 {searchResults.length}건 · 탭하면 달력으로 이동해요
+              </Text>
+              {searchResults.slice(0, 8).map((item) => {
+                const def = MOOD_MAP[item.entry.mood];
+                const preview =
+                  item.entry.memo ||
+                  item.entry.goodThing ||
+                  item.entry.tags.map((t) => `#${t}`).join(" ");
+                return (
+                  <Pressable
+                    key={item.dateKey}
+                    onPress={() => {
+                      jumpToDate(item.dateKey);
+                      setActiveTab("calendar");
+                    }}
+                    style={[styles.searchRow, { backgroundColor: theme.subtle }]}
+                  >
+                    <OrganicPebble mood={item.entry.mood} size="xs" />
+                    <View style={styles.searchRowBody}>
+                      <View style={styles.searchRowTop}>
+                        <Text style={[styles.searchDate, { color: theme.textPrimary }]}>
+                          {item.dateKey}
+                        </Text>
+                        <Text style={[styles.searchMood, { color: theme.textSecondary }]}>
+                          {def.label}
+                        </Text>
+                      </View>
+                      {preview ? (
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.searchPreview, { color: theme.textMuted }]}
+                        >
+                          {preview}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+              일치하는 기록이 없어요. 다른 키워드로 찾아보세요.
+            </Text>
+          )
+        )}
       </View>
 
       <View style={styles.statGrid}>
@@ -258,6 +378,79 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "700",
     letterSpacing: -0.4,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  monthNav: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  navBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  monthNavLabel: {
+    fontSize: 13.5,
+    fontWeight: "700",
+    minWidth: 32,
+    textAlign: "center",
+  },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    padding: 0,
+  },
+  searchResultList: {
+    gap: 7,
+  },
+  resultCount: {
+    fontSize: 11.5,
+    fontWeight: "600",
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: RADII.sm,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+  },
+  searchRowBody: {
+    flex: 1,
+    gap: 2,
+  },
+  searchRowTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  searchDate: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  searchMood: {
+    fontSize: 11.5,
+    fontWeight: "600",
+  },
+  searchPreview: {
+    fontSize: 12,
   },
   subtitle: {
     fontSize: 12.5,

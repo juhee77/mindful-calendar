@@ -1,6 +1,6 @@
 import { pad2 } from "./dateUtils";
-import { MOODS } from "./moods";
-import type { MonthlyInsights, MoodEntry, MoodId } from "./types";
+import { MOOD_MAP, MOODS } from "./moods";
+import type { MonthlyInsights, MoodEntry, MoodId, MoodSearchResult } from "./types";
 
 export function computeMonthlyInsights(
   entries: Readonly<Record<string, MoodEntry>>,
@@ -74,4 +74,27 @@ export function computeMonthlyInsights(
     distribution,
     tagPatterns,
   };
+}
+
+export function searchMoodEntries(
+  entries: Readonly<Record<string, MoodEntry>>,
+  rawQuery: string
+): readonly MoodSearchResult[] {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return [];
+
+  const q = trimmed.replace(/^#+/, "").trim().toLowerCase();
+  if (!q) return [];
+
+  return Object.keys(entries)
+    .filter((dateKey) => {
+      const entry = entries[dateKey];
+      const moodLabel = MOOD_MAP[entry.mood].label.toLowerCase();
+      if (moodLabel.includes(q)) return true;
+      if (entry.memo.toLowerCase().includes(q)) return true;
+      if (entry.goodThing.toLowerCase().includes(q)) return true;
+      return entry.tags.some((t) => t.toLowerCase().includes(q));
+    })
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+    .map((dateKey) => ({ dateKey, entry: entries[dateKey] }));
 }

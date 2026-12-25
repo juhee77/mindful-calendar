@@ -7,14 +7,16 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, Platform, type AppStateStatus } from "react-native";
 import { computeCycleSchedule } from "../domain/cycle";
 import { getTodayKey, parseDateKey, formatDateKey, getDaysInMonth } from "../domain/dateUtils";
 import {
   addComfortItem,
+  addCustomTag as addCustomTagReducer,
   declineCycleOnboarding,
   deleteComfortItem,
   deleteMoodEntry,
+  removeCustomTag as removeCustomTagReducer,
   saveCycleConfig,
   setCycleEnabled,
   toggleComfortFavorite,
@@ -25,8 +27,8 @@ import {
   upsertMoodEntry,
 } from "../domain/reducers";
 import { createEmptyData, createSampleData } from "../domain/seedData";
-import { parsePersistedData } from "../domain/validation";
-import { REMINDER_TIMES } from "../domain/moods";
+import { parsePersistedData, validateTagName } from "../domain/validation";
+import { DEFAULT_TAGS, REMINDER_TIMES } from "../domain/moods";
 import type {
   AppTab,
   CalendarView,
@@ -38,6 +40,7 @@ import type {
 } from "../domain/types";
 import { authenticateWithBiometrics } from "../services/biometrics";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../services/haptics";
+import { syncDailyReminder } from "../services/notifications";
 import {
   getStorageEngineLabel,
   loadAppData,
@@ -97,6 +100,8 @@ interface AppContextValue {
   toggleReminder: (enabled: boolean) => void;
   cycleReminderTime: () => void;
   toggleBiometric: (enabled: boolean) => Promise<void>;
+  addCustomTag: (rawTag: string) => { readonly ok: boolean; readonly error?: string };
+  removeCustomTag: (tag: string) => void;
   resetToSample: () => void;
   resetToEmpty: () => void;
   importBackupJson: (
@@ -112,7 +117,7 @@ function makeId(prefix: string): string {
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const todayKey = useMemo(() => getTodayKey(), []);
+  const [todayKey, setTodayKey] = useState(() => getTodayKey());
   const todayParts = useMemo(() => parseDateKey(todayKey), [todayKey]);
 
   const [hydrated, setHydrated] = useState(false);
@@ -123,6 +128,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [year, setYear] = useState(todayParts.year);
   const [month, setMonth] = useState(todayParts.month);
   const [selectedDate, setSelectedDate] = useState(todayKey);
+
+  const todayKeyRef = useRef(todayKey);
+  const selectedDateRef = useRef(selectedDate);
+  useEffect(() => {
+    todayKeyRef.current = todayKey;
+  }, [todayKey]);
+  useEffect(() => {
+    selectedDateRef.current = selectedDate;
+  }, [selectedDate]);
+
+  const refreshTodayIfChanged = useCallback(() => {
+    const nextToday = getTodayKey();
+    const prevToday = todayKeyRef.current;
+    if (nextToday !== prevToday) {
+      todayKeyRef.current = nextToday;
+      setTodayKey(nextToday);
+      if (selectedDateRef.current === prevToday) {
+        const nextParts = parseDateKey(nextToday);
+        setSelectedDate(nextToday);
+        setYear(nextParts.year);
+        setMonth(nextParts.month);
+      }
+    }
+  }, []);
 
   const [checkinDate, setCheckinDate] = useState<string | null>(null);
   const [ritualMood, setRitualMood] = useState<MoodId | null>(null);
@@ -153,6 +182,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!loaded.cycle.onboardingCompleted) {
           setCycleModalStep("optin");
         }
+        if (loaded.settings.reminderEnabled) {
+          syncDailyReminder(true, loaded.settings.reminderTime).catch(() => {});
+        }
       } else {
         // True first-launch flow: start empty & show welcoming onboarding modal
         const fresh = createEmptyData();
@@ -165,7 +197,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       mounted = false;
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
-  }, [todayKey]);
+  }, []);
 
   // Privacy guard: auto-hide secret rhythm peek & drawers (and re-lock) on background
   const biometricEnabledRef = useRef(false);
@@ -187,20 +219,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (biometricEnabledRef.current) {
           setLocked(true);
         }
+      } else if (nextState === "active") {
+        refreshTodayIfChanged();
       }
     });
-    return () => subscription.remove();
-  }, []);
+
+    const handleVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        refreshTodayIfChanged();
+      }
+    };
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibility);
+    }
+
+    return () => {
+      subscription.remove();
+      if (Platform.OS === "web" && typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", handleVisibility);
+      }
+    };
+  }, [refreshTodayIfChanged]);
 
   const commit = useCallback(
     (updater: (prev: PersistedDataV1) => PersistedDataV1) => {
       setData((prev) => {
         const next = updater(prev);
-        saveAppData(next).catch(() => {});
+        saveAppData(next).catch((err) => {
+          console.error("[storage] save failed:", err);
+          showToast("저장에 실패했어요. 저장 공간을 확인해 주세요");
+        });
         return next;
       });
     },
-    []
+    [showToast]
   );
 
   const cycleSchedule = useMemo(
@@ -386,9 +438,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleReminder = useCallback(
     (enabled: boolean) => {
       commit((prev) => updateSettings(prev, { reminderEnabled: enabled }));
-      showToast(enabled ? "저녁 마음 알림을 켰어요" : "알림을 잠시 껐어요");
+      syncDailyReminder(enabled, data.settings.reminderTime)
+        .then((res) => {
+          if (enabled && res.reason === "denied") {
+            commit((prev) => updateSettings(prev, { reminderEnabled: false }));
+            showToast("알림 권한이 꺼져 있어요. 기기 설정에서 허용해 주세요");
+          } else if (enabled && res.reason === "unsupported") {
+            showToast("저녁 마음 알림 설정을 저장했어요 (모바일 앱에서 울려요)");
+          } else {
+            showToast(
+              enabled
+                ? `${data.settings.reminderTime}에 조용히 알려드릴게요`
+                : "알림을 잠시 껐어요"
+            );
+          }
+        })
+        .catch(() => {
+          showToast(enabled ? "저녁 마음 알림 설정을 저장했어요" : "알림을 잠시 껐어요");
+        });
     },
-    [commit, showToast]
+    [commit, data.settings.reminderTime, showToast]
   );
 
   const cycleReminderTime = useCallback(() => {
@@ -396,8 +465,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const curIdx = REMINDER_TIMES.indexOf(data.settings.reminderTime);
     const nextTime = REMINDER_TIMES[(curIdx + 1) % REMINDER_TIMES.length];
     commit((prev) => updateSettings(prev, { reminderTime: nextTime }));
+    if (data.settings.reminderEnabled) {
+      syncDailyReminder(true, nextTime).catch(() => {});
+    }
     showToast(`알림 시간이 ${nextTime}로 변경됐어요`);
-  }, [commit, data.settings.reminderTime, showToast]);
+  }, [commit, data.settings.reminderEnabled, data.settings.reminderTime, showToast]);
+
+  const addCustomTag = useCallback(
+    (rawTag: string): { readonly ok: boolean; readonly error?: string } => {
+      const existing = [...DEFAULT_TAGS, ...(data.settings.customTags ?? [])];
+      const validated = validateTagName(rawTag, existing);
+      if (!validated.ok) {
+        return { ok: false, error: validated.error };
+      }
+      if ((data.settings.customTags ?? []).length >= 20) {
+        return { ok: false, error: "나만의 태그는 최대 20개까지 추가할 수 있어요." };
+      }
+      commit((prev) => addCustomTagReducer(prev, validated.value));
+      triggerSelectionHaptic();
+      showToast(`#${validated.value} 태그를 추가했어요`);
+      return { ok: true };
+    },
+    [commit, data.settings.customTags, showToast]
+  );
+
+  const removeCustomTag = useCallback(
+    (tag: string) => {
+      commit((prev) => removeCustomTagReducer(prev, tag));
+      triggerSelectionHaptic();
+      showToast(`#${tag} 태그를 삭제했어요`);
+    },
+    [commit, showToast]
+  );
 
   const toggleBiometric = useCallback(
     async (enabled: boolean) => {
@@ -521,6 +620,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleReminder,
       cycleReminderTime,
       toggleBiometric,
+      addCustomTag,
+      removeCustomTag,
       resetToSample,
       resetToEmpty,
       importBackupJson,
@@ -569,6 +670,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       toggleReminder,
       cycleReminderTime,
       toggleBiometric,
+      addCustomTag,
+      removeCustomTag,
       resetToSample,
       resetToEmpty,
       importBackupJson,

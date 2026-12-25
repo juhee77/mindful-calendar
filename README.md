@@ -13,11 +13,13 @@
   <img alt="Expo" src="https://img.shields.io/badge/Expo-React%20Native-2A2825?style=flat-square" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-C97D60?style=flat-square" />
   <img alt="Storage" src="https://img.shields.io/badge/Storage-SQLite%20(Local--First)-8FB3A2?style=flat-square" />
+  <a href="https://github.com/juhee77/mindful-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/juhee77/mindful-calendar/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://juhee77.github.io/mindful-calendar/"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-5E7C6B?style=flat-square" /></a>
 </p>
 
 부담 없이 하루의 감정을 따뜻한 색과 둥근 조약돌로 달력에 채우고, 나를 편안하게 하는 취향과 기분 좋아진 일을 모아두며, 필요할 때만 은은하게 월경 주기·배란일까지 확인할 수 있는 **로컬 우선(Local-First) 마음챙김 크로스 플랫폼 앱**입니다.
 
-- **디자인 레퍼런스**: 빌드 없이 바로 열리는 인터랙티브 HTML/CSS/JS 목업 ([`mockup.html`](./mockup.html))
+- **라이브 목업 데모**: [https://juhee77.github.io/mindful-calendar/](https://juhee77.github.io/mindful-calendar/) (소스: [`mockup.html`](./mockup.html))
 - **실제 앱**: React Native + Expo (TypeScript) — **iOS · Android · Web** 지원 ([`maumgyeol-app/`](./maumgyeol-app/))
 
 ---
@@ -75,8 +77,8 @@
 
 1. **3초 감정 체크인 & 달력**
    - 6가지 감정 조약돌(`평온`, `기쁨`, `보통`, `지침`, `불안`, `속상`) 원탭 기록
-   - 선택 입력: 상황 태그(다중 선택), 오늘 기분 좋아진 일, 한 줄 메모(최대 80자)
-   - **월간 뷰** / **연간 픽셀 뷰(Year in Pixels)** 전환 및 날짜별 기록 카드 조회·수정·삭제
+   - 선택 입력: 상황 태그(기본 + **나만의 커스텀 태그 최대 20개 추가/삭제**), 오늘 기분 좋아진 일, 한 줄 메모(최대 80자)
+   - **월간 뷰** / **연간 픽셀 뷰(Year in Pixels)** 전환 및 날짜별 기록 카드 조회·수정·확인 모달 기반 삭제
 2. **4-6 호흡 리추얼 (기록 직후 피드백)**
    - 저장 직후 감정에 맞춘 위로 문구와 **`4초 들이쉬기 · 6초 내쉬기`** 호흡 애니메이션
    - `지침` · `불안` · `속상` 선택 시 내가 적어둔 **`편안한 취향`**을 함께 제안 (`다른 취향` 셔플 지원)
@@ -87,9 +89,11 @@
    - **프라이버시 기본값**: 평소 홈 달력에는 순수한 감정 조약돌만 보이며, 상단 **`🌙`** 버튼을 누를 때만 주기 요약 바, 달력 우상단 마커, 범례, 시작일 토글이 표시됨
    - 직전 생리 시작일 + 평균 주기(21~45일) / 생리 기간(2~10일) 기반 **4주기 예상 생리일 · 배란일 · 가임기 · D-day** 계산 (UTC 타임존 안전 연산)
    - 리포트 탭에서도 **`🌙 내 몸의 리듬 보기`** 접이식 서랍으로 기본 숨김 처리
-5. **월간 마음 리포트 & 프라이버시 설정**
+5. **월간 마음 리포트 · 기록 검색 & 프라이버시 설정**
+   - 리포트 탭에서 바로 **이전/다음 달 이동**, **기록 검색**(메모·태그·감정 키워드, 결과 탭 시 달력 날짜로 즉시 이동)
    - 기록한 날 수, 가장 많았던 마음, 6개 감정 분포 막대 차트, 태그별 우세 감정 패턴
-   - 저녁 마음 알림 시간 설정, Face ID / 생체인증 잠금, `저녁 모드(다크 테마)` 전환, **양방향 JSON 백업(내보내기 / 가져오기·복원)**
+   - **실제 OS 로컬 저녁 마음 알림** (`expo-notifications` 일일 반복 예약, 웹 자동 폴백), Face ID / 생체인증 잠금, `저녁 모드(다크 테마)` 전환
+   - **양방향 JSON 백업(내보내기 · 모바일 공유 시트 / 가져오기·복원)**, 삭제·초기화·복원 **확인 다이얼로그(`ConfirmDialog`)**, 자정 넘김 날짜 자동 갱신 및 저장 실패 피드백
 
 ---
 
@@ -217,7 +221,7 @@ npm run web
 cd maumgyeol-app
 
 npm run typecheck                  # tsc --noEmit (0 errors)
-npm run test:coverage              # Vitest + v8 coverage (35 tests, ~95% line coverage)
+npm run test:coverage              # Vitest + v8 coverage (42 tests, ~96% line coverage)
 npx expo export --platform web     # 프로덕션 웹 번들 확인
 ```
 
@@ -241,7 +245,6 @@ gh repo create mindful-calendar --private --source=. --remote=origin --push
 
 ## 다음 확장 아이디어
 
-- 로컬 저녁 체크인 푸시 알림 (`expo-notifications`)
 - 커스텀 한글 폰트 임베딩 (`Pretendard` / `고운바탕` 선택 옵션)
 - iOS/Android 홈·잠금 화면 위젯 (원탭 오늘 기분 체크인)
 - 선택적 클라우드 백업 (iCloud / Google Drive / Supabase) 및 AI 월간 회고

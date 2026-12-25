@@ -5,6 +5,7 @@ import {
   validateComfortText,
   validateGoodThing,
   validateMemo,
+  validateTagName,
 } from "../validation";
 import type { PersistedDataV1 } from "../types";
 
@@ -103,5 +104,51 @@ describe("validation", () => {
         })
       ).ok
     ).toBe(false);
+  });
+
+  it("validates custom tag names (trim, strip #, length, duplicates)", () => {
+    expect(validateTagName("  #카페  ", ["수면", "일"])).toEqual({
+      ok: true,
+      value: "카페",
+    });
+    expect(validateTagName("   ", [])).toMatchObject({ ok: false });
+    expect(validateTagName("###", [])).toMatchObject({ ok: false });
+    expect(validateTagName("가".repeat(15), [])).toMatchObject({ ok: false });
+    expect(validateTagName("#수면", ["수면", "일"])).toMatchObject({ ok: false });
+    expect(validateTagName("가".repeat(14), [])).toEqual({
+      ok: true,
+      value: "가".repeat(14),
+    });
+  });
+
+  it("supports optional settings.customTags in parsePersistedData", () => {
+    const withTags: PersistedDataV1 = {
+      ...SAMPLE_DATA,
+      settings: {
+        ...SAMPLE_DATA.settings,
+        customTags: ["카페", "반려동물"],
+      },
+    };
+    const parsedWith = parsePersistedData(serializePersistedData(withTags));
+    expect(parsedWith.ok).toBe(true);
+    if (parsedWith.ok) {
+      expect(parsedWith.data.settings.customTags).toEqual(["카페", "반려동물"]);
+    }
+
+    // Legacy backup without customTags still restores cleanly
+    const parsedLegacy = parsePersistedData(serializePersistedData(SAMPLE_DATA));
+    expect(parsedLegacy.ok).toBe(true);
+    if (parsedLegacy.ok) {
+      expect(parsedLegacy.data.settings.customTags).toBeUndefined();
+    }
+
+    // Invalid customTags rejected
+    const bad = parsePersistedData(
+      JSON.stringify({
+        ...SAMPLE_DATA,
+        settings: { ...SAMPLE_DATA.settings, customTags: ["", 123] },
+      })
+    );
+    expect(bad.ok).toBe(false);
   });
 });

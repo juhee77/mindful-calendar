@@ -4,12 +4,14 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CloseIcon } from "../../components/Icons";
 import { SegmentedControl } from "../../components/SegmentedControl";
 import { formatMonthDay } from "../../domain/dateUtils";
@@ -46,10 +48,13 @@ export function SettingsScreen() {
   const [backupMode, setBackupMode] = useState<BackupMode>("export");
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    "resetEmpty" | "resetSample" | "restore" | null
+  >(null);
 
   const exportJson = exportOpen ? serializePersistedData(data) : "";
 
-  const handleRestore = () => {
+  const executeRestore = () => {
     const res = importBackupJson(importText);
     if (!res.ok) {
       setImportError(res.error);
@@ -60,13 +65,34 @@ export function SettingsScreen() {
     setExportOpen(false);
   };
 
+  const handleRestore = () => {
+    const hasExisting =
+      Object.keys(data.entries).length > 0 || data.comforts.length > 0;
+    if (!importText.trim()) {
+      setImportError("복원할 JSON 데이터를 붙여넣어 주세요.");
+      return;
+    }
+    if (hasExisting) {
+      setConfirmAction("restore");
+      return;
+    }
+    executeRestore();
+  };
+
   const handleCopyJson = async () => {
     if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
       await navigator.clipboard.writeText(exportJson).catch(() => {});
       showToast("JSON 백업을 클립보드에 복사했어요");
       return;
     }
-    showToast("화면을 길게 눌러 JSON을 복사할 수 있어요");
+    try {
+      await Share.share({
+        message: exportJson,
+        title: "마음결 데이터 백업 (JSON)",
+      });
+    } catch {
+      showToast("공유 창을 열지 못했어요. 화면을 길게 눌러 복사해 주세요");
+    }
   };
 
   return (
@@ -261,7 +287,7 @@ export function SettingsScreen() {
             </Text>
           </View>
           <Pressable
-            onPress={resetToSample}
+            onPress={() => setConfirmAction("resetSample")}
             style={[styles.pillBtn, { backgroundColor: theme.subtle }]}
           >
             <Text style={[styles.pillBtnText, { color: theme.primary }]}>복원</Text>
@@ -277,7 +303,7 @@ export function SettingsScreen() {
             </Text>
           </View>
           <Pressable
-            onPress={resetToEmpty}
+            onPress={() => setConfirmAction("resetEmpty")}
             style={[
               styles.pillBtn,
               { backgroundColor: theme.moods.heavy.soft },
@@ -345,7 +371,9 @@ export function SettingsScreen() {
                   onPress={handleCopyJson}
                   style={[styles.copyBtn, { backgroundColor: theme.primary }]}
                 >
-                  <Text style={styles.copyBtnText}>복사하기</Text>
+                  <Text style={styles.copyBtnText}>
+                    {Platform.OS === "web" ? "복사하기" : "공유 / 저장하기"}
+                  </Text>
                 </Pressable>
               </>
             ) : (
@@ -384,6 +412,41 @@ export function SettingsScreen() {
           </View>
         </View>
       </Modal>
+
+      <ConfirmDialog
+        visible={confirmAction === "resetEmpty"}
+        title="모든 기록을 비울까요?"
+        message="감정 기록, 나의 쉼표, 주기 설정이 모두 초기화됩니다. 필요하다면 먼저 JSON 백업을 저장해 주세요."
+        confirmLabel="초기화"
+        destructive
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          setConfirmAction(null);
+          resetToEmpty();
+        }}
+      />
+      <ConfirmDialog
+        visible={confirmAction === "resetSample"}
+        title="샘플 데이터를 불러올까요?"
+        message="현재 저장된 기록이 미리보기용 샘플 데이터로 바뀝니다."
+        confirmLabel="불러오기"
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          setConfirmAction(null);
+          resetToSample();
+        }}
+      />
+      <ConfirmDialog
+        visible={confirmAction === "restore"}
+        title="백업 데이터로 복원할까요?"
+        message="현재 기기에 저장된 기록을 붙여넣은 JSON 백업으로 덮어씁니다."
+        confirmLabel="복원하기"
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          setConfirmAction(null);
+          executeRestore();
+        }}
+      />
     </ScrollView>
   );
 }

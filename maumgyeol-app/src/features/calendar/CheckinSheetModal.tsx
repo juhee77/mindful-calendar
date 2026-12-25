@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CloseIcon } from "../../components/Icons";
 import { OrganicPebble } from "../../components/OrganicPebble";
 import { formatKoreanDate } from "../../domain/dateUtils";
@@ -18,6 +19,7 @@ import type { MoodDraft, MoodId } from "../../domain/types";
 import {
   MAX_GOOD_THING_LENGTH,
   MAX_MEMO_LENGTH,
+  MAX_TAG_LENGTH,
 } from "../../domain/validation";
 import { useApp } from "../../store/AppContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -25,31 +27,57 @@ import { RADII } from "../../theme/tokens";
 
 export function CheckinSheetModal() {
   const theme = useTheme();
-  const { data, checkinDate, closeCheckin, saveMood, removeMood } = useApp();
+  const {
+    data,
+    checkinDate,
+    closeCheckin,
+    saveMood,
+    removeMood,
+    addCustomTag,
+    removeCustomTag,
+    showToast,
+  } = useApp();
 
   const [mood, setMood] = useState<MoodId>("calm");
   const [tags, setTags] = useState<string[]>([]);
+  const [newTagText, setNewTagText] = useState("");
   const [goodThing, setGoodThing] = useState("");
   const [syncComfort, setSyncComfort] = useState(true);
   const [memo, setMemo] = useState("");
   const [isPeriodStart, setIsPeriodStart] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (!checkinDate) return;
     const existing = data.entries[checkinDate];
     setMood(existing?.mood ?? "calm");
     setTags(existing ? [...existing.tags] : []);
+    setNewTagText("");
     setGoodThing(existing?.goodThing ?? "");
     setSyncComfort(true);
     setMemo(existing?.memo ?? "");
     setIsPeriodStart(data.cycle.loggedStarts.includes(checkinDate));
+    setConfirmDeleteOpen(false);
   }, [checkinDate, data.entries, data.cycle.loggedStarts]);
 
   if (!checkinDate) return null;
 
+  const customTags = data.settings.customTags ?? [];
+  const allTags = [...DEFAULT_TAGS, ...customTags];
   const hasExisting = Boolean(data.entries[checkinDate]);
   const savedTastes = data.comforts.filter((c) => c.type === "taste");
   const showCycleOption = data.cycle.enabled && data.cycle.peekOpen;
+
+  const handleAddTag = () => {
+    const cleaned = newTagText.trim().replace(/^#+/, "").trim();
+    const res = addCustomTag(newTagText);
+    if (!res.ok) {
+      if (res.error) showToast(res.error);
+      return;
+    }
+    setTags((prev) => (prev.includes(cleaned) ? prev : [...prev, cleaned]));
+    setNewTagText("");
+  };
 
   const toggleTag = (tag: string) => {
     setTags((prev) =>
@@ -145,12 +173,12 @@ export function CheckinSheetModal() {
                 상황 태그 (선택 · 여러 개 가능)
               </Text>
               <View style={styles.tagsWrap}>
-                {DEFAULT_TAGS.map((tag) => {
+                {allTags.map((tag) => {
                   const active = tags.includes(tag);
+                  const isCustom = customTags.includes(tag);
                   return (
-                    <Pressable
+                    <View
                       key={tag}
-                      onPress={() => toggleTag(tag)}
                       style={[
                         styles.tagPill,
                         {
@@ -161,17 +189,59 @@ export function CheckinSheetModal() {
                         },
                       ]}
                     >
-                      <Text
-                        style={[
-                          styles.tagLbl,
-                          { color: active ? theme.primary : theme.textSecondary },
-                        ]}
-                      >
-                        #{tag}
-                      </Text>
-                    </Pressable>
+                      <Pressable onPress={() => toggleTag(tag)}>
+                        <Text
+                          style={[
+                            styles.tagLbl,
+                            { color: active ? theme.primary : theme.textSecondary },
+                          ]}
+                        >
+                          #{tag}
+                        </Text>
+                      </Pressable>
+                      {isCustom && (
+                        <Pressable
+                          accessibilityLabel={`${tag} 태그 삭제`}
+                          hitSlop={6}
+                          onPress={() => {
+                            removeCustomTag(tag);
+                            setTags((prev) => prev.filter((t) => t !== tag));
+                          }}
+                          style={styles.tagRemoveBtn}
+                        >
+                          <CloseIcon size={11} color={theme.textMuted} />
+                        </Pressable>
+                      )}
+                    </View>
                   );
                 })}
+              </View>
+              <View style={styles.addTagRow}>
+                <TextInput
+                  value={newTagText}
+                  onChangeText={setNewTagText}
+                  maxLength={MAX_TAG_LENGTH}
+                  placeholder="나만의 태그 추가 (예: 카페, 반려동물)"
+                  placeholderTextColor={theme.textMuted}
+                  returnKeyType="done"
+                  onSubmitEditing={handleAddTag}
+                  style={[
+                    styles.addTagInput,
+                    {
+                      backgroundColor: theme.subtle,
+                      borderColor: theme.border,
+                      color: theme.textPrimary,
+                    },
+                  ]}
+                />
+                <Pressable
+                  onPress={handleAddTag}
+                  style={[styles.addTagBtn, { backgroundColor: theme.primarySoft }]}
+                >
+                  <Text style={[styles.addTagBtnText, { color: theme.primary }]}>
+                    추가
+                  </Text>
+                </Pressable>
               </View>
             </View>
 
@@ -303,7 +373,7 @@ export function CheckinSheetModal() {
           <View style={styles.footer}>
             {hasExisting && (
               <Pressable
-                onPress={() => removeMood(checkinDate)}
+                onPress={() => setConfirmDeleteOpen(true)}
                 style={[
                   styles.deleteBtn,
                   { backgroundColor: theme.moods.heavy.soft },
@@ -325,6 +395,19 @@ export function CheckinSheetModal() {
           </View>
         </View>
       </KeyboardAvoidingView>
+
+      <ConfirmDialog
+        visible={confirmDeleteOpen}
+        title="이 날의 기록을 삭제할까요?"
+        message="삭제한 감정 조약돌과 메모는 되돌릴 수 없어요."
+        confirmLabel="삭제"
+        destructive
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={() => {
+          setConfirmDeleteOpen(false);
+          removeMood(checkinDate);
+        }}
+      />
     </Modal>
   );
 }
@@ -407,10 +490,40 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   tagPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: RADII.pill,
     borderWidth: 1,
+  },
+  tagRemoveBtn: {
+    marginLeft: 1,
+    padding: 1,
+  },
+  addTagRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    marginTop: 9,
+  },
+  addTagInput: {
+    flex: 1,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    fontSize: 12.5,
+  },
+  addTagBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: RADII.pill,
+  },
+  addTagBtnText: {
+    fontSize: 12.5,
+    fontWeight: "700",
   },
   tagLbl: {
     fontSize: 12.5,
