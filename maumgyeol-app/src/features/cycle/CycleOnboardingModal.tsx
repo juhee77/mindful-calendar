@@ -4,10 +4,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { BrandLogo } from "../../components/BrandLogo";
 import { CloseIcon } from "../../components/Icons";
 import {

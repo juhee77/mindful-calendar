@@ -3,10 +3,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { CloseIcon, StarIcon } from "../../components/Icons";
 import { SegmentedControl } from "../../components/SegmentedControl";
 import { formatDotDate } from "../../domain/dateUtils";

@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../../components/Icons";
 import { OrganicPebble } from "../../components/OrganicPebble";
 import { formatMonthDay } from "../../domain/dateUtils";

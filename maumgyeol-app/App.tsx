@@ -1,7 +1,13 @@
 import React from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { useFonts } from "expo-font";
+import {
+  GowunBatang_400Regular,
+  GowunBatang_700Bold,
+} from "@expo-google-fonts/gowun-batang";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { AppText as Text } from "./src/components/AppText";
 import { BrandLogo } from "./src/components/BrandLogo";
 import { TabBar } from "./src/components/TabBar";
 import { ToastBanner } from "./src/components/ToastBanner";
@@ -16,7 +22,7 @@ import { SettingsScreen } from "./src/features/settings/SettingsScreen";
 import { AppProvider, useApp } from "./src/store/AppContext";
 import { useTheme } from "./src/theme/ThemeContext";
 
-function MainShell() {
+function MainShell({ fontsReady }: { fontsReady: boolean }) {
   const theme = useTheme();
   const {
     hydrated,
@@ -29,7 +35,7 @@ function MainShell() {
     toast,
   } = useApp();
 
-  if (!hydrated) {
+  if (!hydrated || !fontsReady) {
     return (
       <View style={[styles.splashWrap, { backgroundColor: theme.canvas }]}>
         <StatusBar style={theme.isDark ? "light" : "dark"} />
@@ -98,10 +104,20 @@ function MainShell() {
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({
+    "Pretendard-Regular": require("./assets/fonts/Pretendard-Regular.otf"),
+    "Pretendard-SemiBold": require("./assets/fonts/Pretendard-SemiBold.otf"),
+    "Pretendard-Bold": require("./assets/fonts/Pretendard-Bold.otf"),
+    GowunBatang_400Regular,
+    GowunBatang_700Bold,
+  });
+
+  const fontsReady = fontsLoaded || Boolean(fontError);
+
   return (
     <SafeAreaProvider>
       <AppProvider>
-        <MainShell />
+        <MainShell fontsReady={fontsReady} />
       </AppProvider>
     </SafeAreaProvider>
   );

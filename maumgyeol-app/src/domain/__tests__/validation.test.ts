@@ -151,4 +151,32 @@ describe("validation", () => {
     );
     expect(bad.ok).toBe(false);
   });
+
+  it("supports optional settings.fontPreset with legacy compatibility", () => {
+    for (const preset of ["pretendard", "gowun", "system"] as const) {
+      const withPreset: PersistedDataV1 = {
+        ...SAMPLE_DATA,
+        settings: { ...SAMPLE_DATA.settings, fontPreset: preset },
+      };
+      const parsed = parsePersistedData(serializePersistedData(withPreset));
+      expect(parsed.ok).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.data.settings.fontPreset).toBe(preset);
+      }
+    }
+
+    const parsedLegacy = parsePersistedData(serializePersistedData(SAMPLE_DATA));
+    expect(parsedLegacy.ok).toBe(true);
+    if (parsedLegacy.ok) {
+      expect(parsedLegacy.data.settings.fontPreset).toBeUndefined();
+    }
+
+    const bad = parsePersistedData(
+      JSON.stringify({
+        ...SAMPLE_DATA,
+        settings: { ...SAMPLE_DATA.settings, fontPreset: "comic-sans" },
+      })
+    );
+    expect(bad.ok).toBe(false);
+  });
 });

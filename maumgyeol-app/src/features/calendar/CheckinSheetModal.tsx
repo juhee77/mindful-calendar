@@ -6,10 +6,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CloseIcon } from "../../components/Icons";
 import { OrganicPebble } from "../../components/OrganicPebble";
@@ -30,6 +30,7 @@ export function CheckinSheetModal() {
   const {
     data,
     checkinDate,
+    checkinInitialMood,
     closeCheckin,
     saveMood,
     removeMood,
@@ -50,7 +51,7 @@ export function CheckinSheetModal() {
   useEffect(() => {
     if (!checkinDate) return;
     const existing = data.entries[checkinDate];
-    setMood(existing?.mood ?? "calm");
+    setMood(checkinInitialMood ?? existing?.mood ?? "calm");
     setTags(existing ? [...existing.tags] : []);
     setNewTagText("");
     setGoodThing(existing?.goodThing ?? "");
@@ -58,7 +59,7 @@ export function CheckinSheetModal() {
     setMemo(existing?.memo ?? "");
     setIsPeriodStart(data.cycle.loggedStarts.includes(checkinDate));
     setConfirmDeleteOpen(false);
-  }, [checkinDate, data.entries, data.cycle.loggedStarts]);
+  }, [checkinDate, checkinInitialMood, data.entries, data.cycle.loggedStarts]);
 
   if (!checkinDate) return null;
 

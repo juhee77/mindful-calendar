@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { formatMonthDay } from "../../domain/dateUtils";
 import type { CycleSchedule } from "../../domain/types";
 import { useTheme } from "../../theme/ThemeContext";

@@ -7,14 +7,16 @@ import {
   Share,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
   View,
 } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CloseIcon } from "../../components/Icons";
 import { SegmentedControl } from "../../components/SegmentedControl";
+import { WidgetPreviewCard } from "../../components/WidgetPreviewCard";
 import { formatMonthDay } from "../../domain/dateUtils";
+import type { FontPreset } from "../../domain/types";
 import { serializePersistedData } from "../../domain/validation";
 import { useApp } from "../../store/AppContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -27,6 +29,12 @@ const BACKUP_TABS: readonly { readonly value: BackupMode; readonly label: string
   { value: "import", label: "가져오기(복원)" },
 ];
 
+const FONT_OPTIONS: readonly { readonly value: FontPreset; readonly label: string }[] = [
+  { value: "pretendard", label: "Pretendard" },
+  { value: "gowun", label: "고운바탕" },
+  { value: "system", label: "시스템" },
+];
+
 export function SettingsScreen() {
   const theme = useTheme();
   const {
@@ -35,6 +43,9 @@ export function SettingsScreen() {
     openCycleModal,
     setCycleFeatureEnabled,
     setThemeDark,
+    setFontPreset,
+    widgetSnapshot,
+    handleDeepLink,
     toggleReminder,
     cycleReminderTime,
     toggleBiometric,
@@ -190,6 +201,50 @@ export function SettingsScreen() {
             thumbColor="#FFFFFF"
           />
         </View>
+      </View>
+
+      <View
+        style={[
+          styles.group,
+          styles.sectionPad,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.rowInfo}>
+          <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+            글꼴 스타일
+          </Text>
+          <Text style={[styles.rowDesc, { color: theme.textMuted }]}>
+            조약돌 하나로 남기는 오늘의 마음
+          </Text>
+        </View>
+        <SegmentedControl
+          options={FONT_OPTIONS}
+          value={data.settings.fontPreset ?? "pretendard"}
+          onChange={setFontPreset}
+          fullWidth
+        />
+      </View>
+
+      <View
+        style={[
+          styles.group,
+          styles.sectionPad,
+          { backgroundColor: theme.surface, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.rowInfo}>
+          <Text style={[styles.rowTitle, { color: theme.textPrimary }]}>
+            홈 · 잠금 화면 위젯 미리보기
+          </Text>
+          <Text style={[styles.rowDesc, { color: theme.textMuted }]}>
+            프라이버시를 위해 감정 기록과 연속 일수만 표시돼요
+          </Text>
+        </View>
+        <WidgetPreviewCard
+          snapshot={widgetSnapshot}
+          onTapDeepLink={handleDeepLink}
+        />
       </View>
 
       <View
@@ -474,6 +529,10 @@ const styles = StyleSheet.create({
     borderRadius: RADII.lg,
     borderWidth: 1,
     overflow: "hidden",
+  },
+  sectionPad: {
+    padding: 15,
+    gap: 11,
   },
   row: {
     flexDirection: "row",

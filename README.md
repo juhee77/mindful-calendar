@@ -93,6 +93,8 @@
    - 리포트 탭에서 바로 **이전/다음 달 이동**, **기록 검색**(메모·태그·감정 키워드, 결과 탭 시 달력 날짜로 즉시 이동)
    - 기록한 날 수, 가장 많았던 마음, 6개 감정 분포 막대 차트, 태그별 우세 감정 패턴
    - **실제 OS 로컬 저녁 마음 알림** (`expo-notifications` 일일 반복 예약, 웹 자동 폴백), Face ID / 생체인증 잠금, `저녁 모드(다크 테마)` 전환
+   - **커스텀 한글 글꼴 전환**: `Pretendard` (기본) · `고운바탕` (명조) · `시스템` 오프라인 번들링 (`expo-font` + `AppText`)
+   - **홈 · 잠금 화면 위젯 & 원탭 딥링크**: iOS WidgetKit(`targets/widget/`) + Android AppWidget(`react-native-android-widget`), `maumgyeol://checkin?mood=<id>` 딥링크 체크인, 위젯에는 민감한 주기 데이터 미포함
    - **양방향 JSON 백업(내보내기 · 모바일 공유 시트 / 가져오기·복원)**, 삭제·초기화·복원 **확인 다이얼로그(`ConfirmDialog`)**, 자정 넘김 날짜 자동 갱신 및 저장 실패 피드백
 
 ---
@@ -103,7 +105,7 @@
   <img src="./docs/images/07-color-system.png" alt="마음결 컬러 시스템 및 감정 조약돌 팔레트" width="100%" />
 </p>
 
-> 폰트: 목업 `Pretendard Variable` (`ui-monospace` 고정폭 보조) / 앱 시스템 산세리프
+> 폰트: 목업 `Pretendard Variable` (`ui-monospace` 고정폭 보조) / 앱 내장 `Pretendard` · `고운바탕` · `시스템` 전환 지원 (`expo-font`)
 
 ### 브랜드 & 뉴트럴
 
@@ -221,8 +223,12 @@ npm run web
 cd maumgyeol-app
 
 npm run typecheck                  # tsc --noEmit (0 errors)
-npm run test:coverage              # Vitest + v8 coverage (42 tests, ~96% line coverage)
+npm run test:coverage              # Vitest + v8 coverage (51 tests, ~96% line coverage)
 npx expo export --platform web     # 프로덕션 웹 번들 확인
+
+# 홈/잠금 화면 위젯 포함 네이티브 빌드 (iOS WidgetKit / Android AppWidget)
+npx expo prebuild --clean
+npx expo run:ios                   # 또는 npx expo run:android
 ```
 
 ---
@@ -245,6 +251,5 @@ gh repo create mindful-calendar --private --source=. --remote=origin --push
 
 ## 다음 확장 아이디어
 
-- 커스텀 한글 폰트 임베딩 (`Pretendard` / `고운바탕` 선택 옵션)
-- iOS/Android 홈·잠금 화면 위젯 (원탭 오늘 기분 체크인)
 - 선택적 클라우드 백업 (iCloud / Google Drive / Supabase) 및 AI 월간 회고
+- App Store / Google Play 출시 자동화 (EAS Build & Submit)

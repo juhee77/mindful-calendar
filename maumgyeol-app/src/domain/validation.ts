@@ -4,10 +4,17 @@ import type {
   AppSettings,
   ComfortItem,
   CycleSettings,
+  FontPreset,
   MoodEntry,
   MoodId,
   PersistedDataV1,
 } from "./types";
+
+const VALID_FONT_PRESETS: ReadonlySet<string> = new Set([
+  "pretendard",
+  "gowun",
+  "system",
+]);
 
 export const MAX_MEMO_LENGTH = 80;
 export const MAX_GOOD_THING_LENGTH = 60;
@@ -146,6 +153,8 @@ function parseSettings(raw: unknown): AppSettings | null {
   ) {
     return null;
   }
+
+  let customTags: string[] | undefined;
   if (raw.customTags !== undefined) {
     if (
       !Array.isArray(raw.customTags) ||
@@ -153,19 +162,24 @@ function parseSettings(raw: unknown): AppSettings | null {
     ) {
       return null;
     }
-    return {
-      theme: raw.theme,
-      reminderEnabled: raw.reminderEnabled,
-      reminderTime: raw.reminderTime,
-      biometricEnabled: raw.biometricEnabled,
-      customTags: raw.customTags.map((t) => t.trim()),
-    };
+    customTags = raw.customTags.map((t) => t.trim());
   }
+
+  let fontPreset: FontPreset | undefined;
+  if (raw.fontPreset !== undefined) {
+    if (typeof raw.fontPreset !== "string" || !VALID_FONT_PRESETS.has(raw.fontPreset)) {
+      return null;
+    }
+    fontPreset = raw.fontPreset as FontPreset;
+  }
+
   return {
     theme: raw.theme,
     reminderEnabled: raw.reminderEnabled,
     reminderTime: raw.reminderTime,
     biometricEnabled: raw.biometricEnabled,
+    ...(customTags !== undefined ? { customTags } : {}),
+    ...(fontPreset !== undefined ? { fontPreset } : {}),
   };
 }
 

@@ -6,9 +6,9 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { OrganicPebble } from "../../components/OrganicPebble";
 import { HEAVY_MOODS, MOOD_MAP } from "../../domain/moods";
 import { useApp } from "../../store/AppContext";

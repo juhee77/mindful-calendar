@@ -1,8 +1,30 @@
-import type { MoodId, ThemeMode } from "../domain/types";
+import type { FontPreset, MoodId, ThemeMode } from "../domain/types";
+
+export interface FontFamilySet {
+  readonly regular?: string;
+  readonly medium?: string;
+  readonly bold?: string;
+}
+
+export const FONT_PRESET_MAP: Readonly<Record<FontPreset, FontFamilySet>> = {
+  pretendard: {
+    regular: "Pretendard-Regular",
+    medium: "Pretendard-SemiBold",
+    bold: "Pretendard-Bold",
+  },
+  gowun: {
+    regular: "GowunBatang_400Regular",
+    medium: "GowunBatang_700Bold",
+    bold: "GowunBatang_700Bold",
+  },
+  system: {},
+};
 
 export interface ThemePalette {
   readonly mode: ThemeMode;
   readonly isDark: boolean;
+  readonly fontPreset: FontPreset;
+  readonly fonts: FontFamilySet;
   readonly primary: string;
   readonly primaryHover: string;
   readonly primarySoft: string;
@@ -34,6 +56,8 @@ export interface ThemePalette {
 export const LIGHT_THEME: ThemePalette = {
   mode: "light",
   isDark: false,
+  fontPreset: "pretendard",
+  fonts: FONT_PRESET_MAP.pretendard,
   primary: "#5E7C6B",
   primaryHover: "#4E6A5A",
   primarySoft: "#E7EFEA",
@@ -70,6 +94,8 @@ export const LIGHT_THEME: ThemePalette = {
 export const DARK_THEME: ThemePalette = {
   mode: "dark",
   isDark: true,
+  fontPreset: "pretendard",
+  fonts: FONT_PRESET_MAP.pretendard,
   primary: "#86AB96",
   primaryHover: "#9BC0AB",
   primarySoft: "#25332B",
@@ -112,6 +138,14 @@ export const RADII = {
   pill: 999,
 } as const;
 
-export function getThemePalette(mode: ThemeMode): ThemePalette {
-  return mode === "dark" ? DARK_THEME : LIGHT_THEME;
+export function getThemePalette(
+  mode: ThemeMode,
+  fontPreset: FontPreset = "pretendard"
+): ThemePalette {
+  const base = mode === "dark" ? DARK_THEME : LIGHT_THEME;
+  return {
+    ...base,
+    fontPreset,
+    fonts: FONT_PRESET_MAP[fontPreset],
+  };
 }

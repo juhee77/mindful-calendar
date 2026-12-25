@@ -17,6 +17,11 @@
       "bundleIdentifier": "com.maumgyeol.app",
       "infoPlist": {
         "NSFaceIDUsageDescription": "나만의 감정과 취향 기록을 안전하게 보호하기 위해 Face ID를 사용합니다."
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.maumgyeol.app"
+        ]
       }
     },
     "android": {
@@ -35,7 +40,27 @@
     },
     "plugins": [
       "expo-sqlite",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-font",
+      "@bacons/apple-targets",
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "MaumgyeolWidget",
+              "label": "마음결 오늘의 마음",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "오늘의 감정 조약돌 확인 및 원탭 체크인",
+              "widgetCategory": "home_screen|keyguard",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ]
   }
 }

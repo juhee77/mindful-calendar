@@ -9,6 +9,7 @@ export type MoodId =
 export type ComfortType = "taste" | "moment";
 export type ComfortFilter = "all" | "taste" | "moment" | "fav";
 export type ThemeMode = "light" | "dark";
+export type FontPreset = "pretendard" | "gowun" | "system";
 export type AppTab = "calendar" | "comforts" | "insights" | "settings";
 export type CalendarView = "month" | "year";
 
@@ -63,6 +64,7 @@ export interface AppSettings {
   readonly reminderTime: string;
   readonly biometricEnabled: boolean;
   readonly customTags?: readonly string[];
+  readonly fontPreset?: FontPreset;
 }
 
 export interface PersistedDataV1 {
@@ -121,4 +123,27 @@ export interface MonthlyInsights {
 export interface MoodSearchResult {
   readonly dateKey: string;
   readonly entry: MoodEntry;
+}
+
+export interface WidgetMoodQuickAction {
+  readonly id: MoodId;
+  readonly label: string;
+  readonly hex: string;
+  readonly deepLink: string;
+}
+
+export interface WidgetSnapshot {
+  readonly dateKey: string;
+  readonly todayMood: MoodId | null;
+  readonly todayMoodLabel: string | null;
+  readonly todayMoodHex: string | null;
+  readonly todayMemo: string;
+  readonly streakDays: number;
+  readonly monthlyCount: number;
+  readonly quickMoods: readonly WidgetMoodQuickAction[];
+}
+
+export interface CheckinDeepLink {
+  readonly action: "checkin";
+  readonly mood?: MoodId;
 }

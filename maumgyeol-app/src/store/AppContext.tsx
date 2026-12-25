@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AppState, Platform, type AppStateStatus } from "react-native";
+import { AppState, Linking, Platform, type AppStateStatus } from "react-native";
 import { computeCycleSchedule } from "../domain/cycle";
 import { getTodayKey, parseDateKey, formatDateKey, getDaysInMonth } from "../domain/dateUtils";
 import {
@@ -28,19 +28,23 @@ import {
 } from "../domain/reducers";
 import { createEmptyData, createSampleData } from "../domain/seedData";
 import { parsePersistedData, validateTagName } from "../domain/validation";
+import { buildWidgetSnapshot, parseCheckinDeepLink } from "../domain/widget";
 import { DEFAULT_TAGS, REMINDER_TIMES } from "../domain/moods";
 import type {
   AppTab,
   CalendarView,
   ComfortType,
   CycleSchedule,
+  FontPreset,
   MoodDraft,
   MoodId,
   PersistedDataV1,
+  WidgetSnapshot,
 } from "../domain/types";
 import { authenticateWithBiometrics } from "../services/biometrics";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../services/haptics";
 import { syncDailyReminder } from "../services/notifications";
+import { syncWidgetSnapshot } from "../services/widget";
 import {
   getStorageEngineLabel,
   loadAppData,
@@ -67,8 +71,11 @@ interface AppContextValue {
 
   // Modals & Overlays
   checkinDate: string | null;
-  openCheckin: (dateKey: string) => void;
+  checkinInitialMood: MoodId | null;
+  openCheckin: (dateKey: string, initialMood?: MoodId) => void;
   closeCheckin: () => void;
+  widgetSnapshot: WidgetSnapshot;
+  handleDeepLink: (url: string) => void;
   ritualMood: MoodId | null;
   openRitual: (mood: MoodId) => void;
   closeRitual: () => void;
@@ -97,6 +104,7 @@ interface AppContextValue {
   togglePeriodStart: (dateKey: string) => void;
   toggleTheme: () => void;
   setThemeDark: (isDark: boolean) => void;
+  setFontPreset: (preset: FontPreset) => void;
   toggleReminder: (enabled: boolean) => void;
   cycleReminderTime: () => void;
   toggleBiometric: (enabled: boolean) => Promise<void>;
@@ -154,6 +162,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const [checkinDate, setCheckinDate] = useState<string | null>(null);
+  const [checkinInitialMood, setCheckinInitialMood] = useState<MoodId | null>(null);
   const [ritualMood, setRitualMood] = useState<MoodId | null>(null);
   const [cycleModalStep, setCycleModalStep] = useState<"optin" | "config" | null>(null);
   const [locked, setLocked] = useState(false);
@@ -299,13 +308,66 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [year, month, selectedDate]
   );
 
-  const openCheckin = useCallback((dateKey: string) => {
+  const openCheckin = useCallback((dateKey: string, initialMood?: MoodId) => {
     triggerSelectionHaptic();
     setSelectedDate(dateKey);
+    setCheckinInitialMood(initialMood ?? null);
     setCheckinDate(dateKey);
   }, []);
 
-  const closeCheckin = useCallback(() => setCheckinDate(null), []);
+  const closeCheckin = useCallback(() => {
+    setCheckinDate(null);
+    setCheckinInitialMood(null);
+  }, []);
+
+  const handleDeepLink = useCallback(
+    (url: string) => {
+      const parsed = parseCheckinDeepLink(url);
+      if (!parsed) return;
+      const today = getTodayKey();
+      const parts = parseDateKey(today);
+      setActiveTabState("calendar");
+      setCalendarView("month");
+      setYear(parts.year);
+      setMonth(parts.month);
+      setSelectedDate(today);
+      setCheckinInitialMood(parsed.mood ?? null);
+      setCheckinDate(today);
+    },
+    []
+  );
+
+  // Listen to native/web widget deep links (maumgyeol://checkin?mood=...)
+  const initialDeepLinkHandled = useRef(false);
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!initialDeepLinkHandled.current) {
+      initialDeepLinkHandled.current = true;
+      if (Platform.OS === "web" && typeof window !== "undefined") {
+        handleDeepLink(window.location.href);
+      } else {
+        Linking.getInitialURL()
+          .then((url) => {
+            if (url) handleDeepLink(url);
+          })
+          .catch(() => {});
+      }
+    }
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      handleDeepLink(url);
+    });
+    return () => sub.remove();
+  }, [hydrated, handleDeepLink]);
+
+  const widgetSnapshot = useMemo(
+    () => buildWidgetSnapshot(data, todayKey),
+    [data, todayKey]
+  );
+
+  useEffect(() => {
+    if (!hydrated) return;
+    syncWidgetSnapshot(widgetSnapshot).catch(() => {});
+  }, [hydrated, widgetSnapshot]);
   const openRitual = useCallback((mood: MoodId) => setRitualMood(mood), []);
   const closeRitual = useCallback(() => setRitualMood(null), []);
 
@@ -433,6 +495,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       commit((prev) => updateSettings(prev, { theme: isDark ? "dark" : "light" }));
     },
     [commit]
+  );
+
+  const setFontPreset = useCallback(
+    (preset: FontPreset) => {
+      triggerSelectionHaptic();
+      commit((prev) => updateSettings(prev, { fontPreset: preset }));
+      const label =
+        preset === "pretendard"
+          ? "Pretendard"
+          : preset === "gowun"
+            ? "고운바탕"
+            : "시스템 기본";
+      showToast(`글꼴을 ${label}(으)로 바꿨어요`);
+    },
+    [commit, showToast]
   );
 
   const toggleReminder = useCallback(
@@ -570,8 +647,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const palette = useMemo(
-    () => getThemePalette(data.settings.theme),
-    [data.settings.theme]
+    () => getThemePalette(data.settings.theme, data.settings.fontPreset ?? "pretendard"),
+    [data.settings.theme, data.settings.fontPreset]
   );
 
   const value = useMemo<AppContextValue>(
@@ -591,8 +668,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       jumpToDate,
       shiftMonth,
       checkinDate,
+      checkinInitialMood,
       openCheckin,
       closeCheckin,
+      widgetSnapshot,
+      handleDeepLink,
       ritualMood,
       openRitual,
       closeRitual,
@@ -617,6 +697,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       togglePeriodStart,
       toggleTheme,
       setThemeDark,
+      setFontPreset,
       toggleReminder,
       cycleReminderTime,
       toggleBiometric,
@@ -642,8 +723,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       jumpToDate,
       shiftMonth,
       checkinDate,
+      checkinInitialMood,
       openCheckin,
       closeCheckin,
+      widgetSnapshot,
+      handleDeepLink,
       ritualMood,
       openRitual,
       closeRitual,
@@ -667,6 +751,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       togglePeriodStart,
       toggleTheme,
       setThemeDark,
+      setFontPreset,
       toggleReminder,
       cycleReminderTime,
       toggleBiometric,

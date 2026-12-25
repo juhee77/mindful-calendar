@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { BrandLogo } from "../../components/BrandLogo";
 import { MoonIcon } from "../../components/Icons";
 import { SegmentedControl } from "../../components/SegmentedControl";

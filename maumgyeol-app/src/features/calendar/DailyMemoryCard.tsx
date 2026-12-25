@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { AppText as Text } from "../../components/AppText";
 import { OrganicPebble } from "../../components/OrganicPebble";
 import { getCycleDayStatus } from "../../domain/cycle";
 import { formatKoreanDate } from "../../domain/dateUtils";
