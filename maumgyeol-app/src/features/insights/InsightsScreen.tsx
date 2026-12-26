@@ -15,6 +15,7 @@ import { MOOD_MAP } from "../../domain/moods";
 import { useApp } from "../../store/AppContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { RADII } from "../../theme/tokens";
+import { MonthlyPosterModal } from "./MonthlyPosterModal";
 
 export function InsightsScreen() {
   const theme = useTheme();
@@ -27,8 +28,10 @@ export function InsightsScreen() {
     jumpToDate,
     setActiveTab,
     toggleInsightsDrawer,
+    showToast,
   } = useApp();
   const [searchQuery, setSearchQuery] = useState("");
+  const [posterOpen, setPosterOpen] = useState(false);
 
   const insights = useMemo(
     () => computeMonthlyInsights(data.entries, year, month),
@@ -75,6 +78,27 @@ export function InsightsScreen() {
           </Pressable>
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setPosterOpen(true)}
+        style={[
+          styles.posterCard,
+          { backgroundColor: theme.primarySoft, borderColor: theme.border },
+        ]}
+      >
+        <View style={styles.posterCardBody}>
+          <Text style={[styles.posterCardTitle, { color: theme.primary }]}>
+            한 달 마음 포스터 만들기
+          </Text>
+          <Text style={[styles.posterCardSub, { color: theme.textSecondary }]}>
+            {year}년 {month}월 조약돌 달력을 이미지로 저장 · 공유해요
+          </Text>
+        </View>
+        <View style={[styles.posterPill, { backgroundColor: theme.primary }]}>
+          <Text style={styles.posterPillText}>열기</Text>
+        </View>
+      </Pressable>
 
       <View
         style={[
@@ -367,6 +391,16 @@ export function InsightsScreen() {
           </View>
         )
       ) : null}
+
+      <MonthlyPosterModal
+        visible={posterOpen}
+        entries={data.entries}
+        year={year}
+        month={month}
+        defaultMode={data.settings.theme}
+        onClose={() => setPosterOpen(false)}
+        onToast={showToast}
+      />
     </ScrollView>
   );
 }
@@ -458,6 +492,37 @@ const styles = StyleSheet.create({
   },
   searchPreview: {
     fontSize: 12,
+  },
+  posterCard: {
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  posterCardBody: {
+    flex: 1,
+    gap: 2,
+  },
+  posterCardTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  posterCardSub: {
+    fontSize: 11.5,
+  },
+  posterPill: {
+    paddingVertical: 6,
+    paddingHorizontal: 13,
+    borderRadius: RADII.pill,
+  },
+  posterPillText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
   },
   subtitle: {
     fontSize: 12.5,

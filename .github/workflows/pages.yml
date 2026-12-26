@@ -1,4 +1,4 @@
-name: Deploy Mockup to GitHub Pages
+name: Deploy Mockup & Expo Web App to GitHub Pages
 
 on:
   push:
@@ -24,15 +24,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare static site
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: maumgyeol-app/package-lock.json
+
+      - name: Install app dependencies
+        working-directory: maumgyeol-app
+        run: npm ci
+
+      - name: Export Expo Web App for /app/ subpath
+        working-directory: maumgyeol-app
+        env:
+          EXPO_WEB_BASE_URL: /mindful-calendar/app
+        run: npx expo export --platform web
+
+      - name: Prepare static site (mockup + Expo Web app)
         run: |
           rm -rf _site
-          mkdir -p _site
+          mkdir -p _site/app
           cp mockup.html _site/index.html
           cp styles.css _site/styles.css
           cp app.js _site/app.js
           cp maumgyeol-app/assets/favicon.png _site/favicon.png
           cp maumgyeol-app/assets/icon.png _site/icon.png
+          cp -r maumgyeol-app/dist/* _site/app/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

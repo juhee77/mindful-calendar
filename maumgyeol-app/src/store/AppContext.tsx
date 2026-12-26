@@ -42,6 +42,7 @@ import type {
   WidgetSnapshot,
 } from "../domain/types";
 import { authenticateWithBiometrics } from "../services/biometrics";
+import { isGowunBatangLoaded, loadGowunBatangFonts } from "../services/fonts/fontLoader";
 import { triggerSelectionHaptic, triggerSuccessHaptic } from "../services/haptics";
 import { syncDailyReminder } from "../services/notifications";
 import { syncWidgetSnapshot } from "../services/widget";
@@ -167,6 +168,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [cycleModalStep, setCycleModalStep] = useState<"optin" | "config" | null>(null);
   const [locked, setLocked] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [gowunFontReady, setGowunFontReady] = useState(() => isGowunBatangLoaded());
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -193,6 +195,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         if (loaded.settings.reminderEnabled) {
           syncDailyReminder(true, loaded.settings.reminderTime).catch(() => {});
+        }
+        if (loaded.settings.fontPreset === "gowun") {
+          loadGowunBatangFonts()
+            .then((ok) => {
+              if (ok && mounted) setGowunFontReady(true);
+            })
+            .catch(() => {});
         }
       } else {
         // True first-launch flow: start empty & show welcoming onboarding modal
@@ -500,6 +509,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setFontPreset = useCallback(
     (preset: FontPreset) => {
       triggerSelectionHaptic();
+      if (preset === "gowun" && !isGowunBatangLoaded()) {
+        showToast("고운바탕 글꼴을 불러오는 중이에요...");
+        loadGowunBatangFonts()
+          .then((ok) => {
+            if (!ok) {
+              showToast("글꼴을 불러오지 못했어요. 다시 시도해 주세요");
+              return;
+            }
+            setGowunFontReady(true);
+            commit((prev) => updateSettings(prev, { fontPreset: "gowun" }));
+            showToast("글꼴을 고운바탕(으)로 바꿨어요");
+          })
+          .catch(() => {
+            showToast("글꼴을 불러오지 못했어요. 다시 시도해 주세요");
+          });
+        return;
+      }
       commit((prev) => updateSettings(prev, { fontPreset: preset }));
       const label =
         preset === "pretendard"
@@ -646,9 +672,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [commit, showToast]
   );
 
+  const effectiveFontPreset: FontPreset =
+    data.settings.fontPreset === "gowun" && !gowunFontReady
+      ? "pretendard"
+      : data.settings.fontPreset ?? "pretendard";
+
   const palette = useMemo(
-    () => getThemePalette(data.settings.theme, data.settings.fontPreset ?? "pretendard"),
-    [data.settings.theme, data.settings.fontPreset]
+    () => getThemePalette(data.settings.theme, effectiveFontPreset),
+    [data.settings.theme, effectiveFontPreset]
   );
 
   const value = useMemo<AppContextValue>(

@@ -1,10 +1,6 @@
 import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useFonts } from "expo-font";
-import {
-  GowunBatang_400Regular,
-  GowunBatang_700Bold,
-} from "@expo-google-fonts/gowun-batang";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppText as Text } from "./src/components/AppText";
@@ -104,12 +100,11 @@ function MainShell({ fontsReady }: { fontsReady: boolean }) {
 }
 
 export default function App() {
+  // Preload only Pretendard for fast startup; GowunBatang (16.6MB) is lazy-loaded on demand
   const [fontsLoaded, fontError] = useFonts({
     "Pretendard-Regular": require("./assets/fonts/Pretendard-Regular.otf"),
     "Pretendard-SemiBold": require("./assets/fonts/Pretendard-SemiBold.otf"),
     "Pretendard-Bold": require("./assets/fonts/Pretendard-Bold.otf"),
-    GowunBatang_400Regular,
-    GowunBatang_700Bold,
   });
 
   const fontsReady = fontsLoaded || Boolean(fontError);

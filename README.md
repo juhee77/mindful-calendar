@@ -14,13 +14,14 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.x-C97D60?style=flat-square" />
   <img alt="Storage" src="https://img.shields.io/badge/Storage-SQLite%20(Local--First)-8FB3A2?style=flat-square" />
   <a href="https://github.com/juhee77/mindful-calendar/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/juhee77/mindful-calendar/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://juhee77.github.io/mindful-calendar/"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-5E7C6B?style=flat-square" /></a>
+  <a href="https://juhee77.github.io/mindful-calendar/"><img alt="Live Mockup" src="https://img.shields.io/badge/Mockup-Live%20Demo-5E7C6B?style=flat-square" /></a>
+  <a href="https://juhee77.github.io/mindful-calendar/app/"><img alt="Expo Web App" src="https://img.shields.io/badge/Expo%20App-Try%20on%20Web-C97D60?style=flat-square" /></a>
 </p>
 
 부담 없이 하루의 감정을 따뜻한 색과 둥근 조약돌로 달력에 채우고, 나를 편안하게 하는 취향과 기분 좋아진 일을 모아두며, 필요할 때만 은은하게 월경 주기·배란일까지 확인할 수 있는 **로컬 우선(Local-First) 마음챙김 크로스 플랫폼 앱**입니다.
 
 - **라이브 목업 데모**: [https://juhee77.github.io/mindful-calendar/](https://juhee77.github.io/mindful-calendar/) (소스: [`mockup.html`](./mockup.html))
-- **실제 앱**: React Native + Expo (TypeScript) — **iOS · Android · Web** 지원 ([`maumgyeol-app/`](./maumgyeol-app/))
+- **실제 Expo 웹 앱**: [https://juhee77.github.io/mindful-calendar/app/](https://juhee77.github.io/mindful-calendar/app/) (iOS · Android · Web · [`maumgyeol-app/`](./maumgyeol-app/))
 
 ---
 
@@ -91,9 +92,10 @@
    - 리포트 탭에서도 **`🌙 내 몸의 리듬 보기`** 접이식 서랍으로 기본 숨김 처리
 5. **월간 마음 리포트 · 기록 검색 & 프라이버시 설정**
    - 리포트 탭에서 바로 **이전/다음 달 이동**, **기록 검색**(메모·태그·감정 키워드, 결과 탭 시 달력 날짜로 즉시 이동)
+   - **한 달 마음 포스터 저장 · 공유**: `Warm Paper` / `Evening Calm` 1080×1350 이미지 카드(생리·배란일 미포함) 내보내기
    - 기록한 날 수, 가장 많았던 마음, 6개 감정 분포 막대 차트, 태그별 우세 감정 패턴
    - **실제 OS 로컬 저녁 마음 알림** (`expo-notifications` 일일 반복 예약, 웹 자동 폴백), Face ID / 생체인증 잠금, `저녁 모드(다크 테마)` 전환
-   - **커스텀 한글 글꼴 전환**: `Pretendard` (기본) · `고운바탕` (명조) · `시스템` 오프라인 번들링 (`expo-font` + `AppText`)
+   - **커스텀 한글 글꼴 전환**: `Pretendard` (기본 선로딩) · `고운바탕` (명조, **선택 시 지연 로드**) · `시스템` (`expo-font` + `AppText`)
    - **홈 · 잠금 화면 위젯 & 원탭 딥링크**: iOS WidgetKit(`targets/widget/`) + Android AppWidget(`react-native-android-widget`), `maumgyeol://checkin?mood=<id>` 딥링크 체크인, 위젯에는 민감한 주기 데이터 미포함
    - **양방향 JSON 백업(내보내기 · 모바일 공유 시트 / 가져오기·복원)**, 삭제·초기화·복원 **확인 다이얼로그(`ConfirmDialog`)**, 자정 넘김 날짜 자동 갱신 및 저장 실패 피드백
 
@@ -223,13 +225,23 @@ npm run web
 cd maumgyeol-app
 
 npm run typecheck                  # tsc --noEmit (0 errors)
-npm run test:coverage              # Vitest + v8 coverage (51 tests, ~96% line coverage)
+npm run test:coverage              # Vitest + v8 coverage (54 tests, ~96% line coverage)
 npx expo export --platform web     # 프로덕션 웹 번들 확인
 
 # 홈/잠금 화면 위젯 포함 네이티브 빌드 (iOS WidgetKit / Android AppWidget)
 npx expo prebuild --clean
 npx expo run:ios                   # 또는 npx expo run:android
+
+# EAS 빌드 (maumgyeol-app/eas.json 프로파일 포함)
+npx eas-cli@latest build --profile preview
 ```
+
+---
+
+## 라이선스 & 개인정보 처리방침
+
+- **라이선스**: [MIT License](./LICENSE)
+- **개인정보 처리방침**: [PRIVACY.md](./PRIVACY.md) (100% 기기 로컬 저장, 서버 미전송, 위젯/포스터 주기 정보 미포함)
 
 ---
 
